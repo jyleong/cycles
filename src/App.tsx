@@ -3,6 +3,7 @@ import { AppShell } from './ui/AppShell';
 import { DisclaimerBanner } from './ui/DisclaimerBanner';
 import { useDb } from './ui/DbProvider';
 import { OnboardingPage } from './ui/onboarding/OnboardingPage';
+import { TodayPage } from './ui/today/TodayPage';
 
 function RootRedirect() {
   const onboarded = useDb().getMeta().lastPeriodOnboarding != null;
@@ -25,7 +26,7 @@ export default function App() {
         <Route path="/" element={<RootRedirect />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route element={<AppShell />}>
-          <Route path="/today" element={<Placeholder title="Today" />} />
+          <Route path="/today" element={<TodayPage />} />
           <Route path="/calendar" element={<Placeholder title="Calendar" />} />
           <Route path="/insights" element={<Placeholder title="Insights" disclaimer />} />
           <Route path="/settings" element={<Placeholder title="Settings" disclaimer />} />
