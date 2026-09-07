@@ -1,3 +1,5 @@
+import type { SqlJsDatabase } from './repo';
+
 export const SCHEMA_VERSION = 1;
 
 export const SCHEMA_SQL = `
@@ -33,3 +35,18 @@ CREATE TABLE IF NOT EXISTS custom_tag (
   archived INTEGER NOT NULL DEFAULT 0
 );
 `;
+
+export function applySchema(db: SqlJsDatabase): void {
+  db.run(SCHEMA_SQL);
+  const count = db.exec('SELECT COUNT(*) FROM meta');
+  const n = Number(count[0]?.values[0]?.[0] ?? 0);
+  if (n > 0) return;
+  db.run(
+    `INSERT INTO meta (
+      id, schema_version, created_at, typical_cycle_length, typical_period_length,
+      last_period_onboarding, omit_intercourse_from_pdf, visible_symptom_ids,
+      notification_period_reminder, notification_daily_log
+    ) VALUES (1, ?, ?, 28, 5, NULL, 0, NULL, 0, 0)`,
+    [SCHEMA_VERSION, new Date().toISOString()],
+  );
+}
