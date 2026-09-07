@@ -8,3 +8,10 @@ export type Period = {
   end: IsoDate;            // last Light+ day in this run
   length: number;          // count of Light+ days (not spotting, not calendar span)
 };
+
+export type Cycle = {
+  start: IsoDate;                 // period start
+  periodLength: number;           // Light+ count
+  cycleLength: number | null;     // null if in progress (no following period)
+  endExclusive: IsoDate | null;   // next period start, or null
+};
