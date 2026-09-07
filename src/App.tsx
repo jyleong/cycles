@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './ui/AppShell';
 import { DisclaimerBanner } from './ui/DisclaimerBanner';
 import { useDb } from './ui/DbProvider';
+import { OnboardingPage } from './ui/onboarding/OnboardingPage';
 
 function RootRedirect() {
   const onboarded = useDb().getMeta().lastPeriodOnboarding != null;
@@ -17,20 +18,12 @@ function Placeholder({ title, disclaimer = false }: { title: string; disclaimer?
   );
 }
 
-function OnboardingPlaceholder() {
-  return (
-    <main className="page">
-      <h1>Onboarding</h1>
-    </main>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<RootRedirect />} />
-        <Route path="/onboarding" element={<OnboardingPlaceholder />} />
+        <Route path="/onboarding" element={<OnboardingPage />} />
         <Route element={<AppShell />}>
           <Route path="/today" element={<Placeholder title="Today" />} />
           <Route path="/calendar" element={<Placeholder title="Calendar" />} />

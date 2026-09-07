@@ -113,3 +113,49 @@ textarea {
   line-height: 1.45;
   color: var(--text-muted);
 }
+
+.lede {
+  margin: 0 0 1.5rem;
+  max-width: 28rem;
+  color: var(--text-muted);
+}
+
+.stack-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+
+.stack-form label {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.stack-form input {
+  width: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.stack-form button[type='submit'] {
+  margin-top: 1rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stack-form [role='alert'] {
+  margin: 0.5rem 0 0;
+  color: #8a2b2b;
+}
