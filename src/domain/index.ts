@@ -1,4 +1,4 @@
-export type { IsoDate, Flow, Period, Cycle } from './types';
+export type { IsoDate, Flow, Period, Cycle, DayLog, Meta, CustomTag } from './types';
 export {
   isValidIsoDate,
   parseIsoDate,
