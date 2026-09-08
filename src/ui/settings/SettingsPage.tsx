@@ -64,6 +64,13 @@ export function SettingsPage() {
       </div>
       {error ? <p role="alert">{error}</p> : null}
       {status ? <p role="status">{status}</p> : null}
+      <section className="settings-note">
+        <h2>Reminders</h2>
+        <p>
+          On iPhone, Home Screen apps have limited notifications. Reminders may
+          only appear in-app.
+        </p>
+      </section>
     </div>
   );
 }

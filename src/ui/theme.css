@@ -417,3 +417,57 @@ textarea {
   margin: 0;
   color: var(--text-muted);
 }
+
+.settings-note {
+  margin: 0;
+}
+
+.settings-note h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.settings-note p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.install-help {
+  position: fixed;
+  z-index: 20;
+  left: max(1rem, var(--safe-left));
+  right: max(1rem, var(--safe-right));
+  bottom: max(1rem, var(--safe-bottom));
+  max-width: 28rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(26, 35, 34, 0.12);
+}
+
+.install-help h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.install-help p {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.install-help button {
+  min-height: var(--tap-min);
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
