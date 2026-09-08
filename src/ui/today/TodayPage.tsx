@@ -9,12 +9,13 @@ import {
   IntercourseFields,
   type IntercourseValue,
 } from './IntercourseFields';
-import { logFlow } from './logFlow';
-import { logIntercourse } from './logIntercourse';
-import { logMucus } from './logMucus';
-import { logNote } from './logNote';
-import { ensureCustomTag, logTags } from './logTags';
-import { logSymptoms } from './logSymptoms';
+import { logFlow,
+  logIntercourse,
+  logMucus,
+  logNote, ensureCustomTag,
+  logTags, logSymptoms }
+  from './logUpdates';
+
 import { MucusPicker } from './MucusPicker';
 import { selectedDateFromQuery } from './selectedDate';
 import { SymptomChips } from './SymptomChips';

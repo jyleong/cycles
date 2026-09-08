@@ -1,6 +1,6 @@
 import type { IsoDate } from '../../domain/types';
 import type { CycleRepo } from '../../storage/repo';
-import { emptyDay } from '../today/logFlow';
+import { emptyDay } from '../today/logUpdates';
 
 export function applyOnboarding(
   repo: CycleRepo,
