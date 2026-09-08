@@ -3,6 +3,7 @@ import { AppShell } from './ui/AppShell';
 import { DisclaimerBanner } from './ui/DisclaimerBanner';
 import { useDb } from './ui/DbProvider';
 import { OnboardingPage } from './ui/onboarding/OnboardingPage';
+import { CalendarPage } from './ui/calendar/CalendarPage';
 import { TodayPage } from './ui/today/TodayPage';
 
 function RootRedirect() {
@@ -27,7 +28,7 @@ export default function App() {
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route element={<AppShell />}>
           <Route path="/today" element={<TodayPage />} />
-          <Route path="/calendar" element={<Placeholder title="Calendar" />} />
+          <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/insights" element={<Placeholder title="Insights" disclaimer />} />
           <Route path="/settings" element={<Placeholder title="Settings" disclaimer />} />
         </Route>

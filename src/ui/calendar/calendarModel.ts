@@ -1,0 +1,109 @@
+import { addDays, compareIso } from '../../domain/dates';
+import { averages } from '../../domain/averages';
+import { buildCycles } from '../../domain/buildCycles';
+import { inferPeriods, isPeriodFlow } from '../../domain/inferPeriods';
+import { predict, type Prediction } from '../../domain/predict';
+import type { Flow, IsoDate } from '../../domain/types';
+import { cycleDayNumber, lastPeriodStart } from '../today/cycleDay';
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
+export type CalendarMarks = {
+  lastPeriodStart: IsoDate | null;
+  prediction: Prediction | null;
+  predictedDates: ReadonlySet<IsoDate>;
+};
+
+export type DayVisual = {
+  loggedPeriod: boolean;
+  spotting: boolean;
+  predicted: boolean;
+  cycleDay: number | null;
+};
+
+export function calendarMarks(args: {
+  flowByDate: ReadonlyMap<IsoDate, Flow>;
+  lastPeriodOnboarding: IsoDate | null;
+  typicalCycleLength: number;
+  typicalPeriodLength: number;
+}): CalendarMarks {
+  const start = lastPeriodStart(args.flowByDate, args.lastPeriodOnboarding);
+  if (start == null) {
+    return { lastPeriodStart: null, prediction: null, predictedDates: new Set() };
+  }
+
+  const prediction = predict({
+    lastPeriodStart: start,
+    averages: averages(buildCycles(inferPeriods(args.flowByDate))),
+    defaults: {
+      typicalCycleLength: args.typicalCycleLength,
+      typicalPeriodLength: args.typicalPeriodLength,
+    },
+  });
+
+  const predictedDates = new Set<IsoDate>();
+  let date = prediction.periodStart;
+  while (compareIso(date, prediction.periodEndInclusive) <= 0) {
+    const flow = args.flowByDate.get(date);
+    if (flow == null || !isPeriodFlow(flow)) {
+      predictedDates.add(date);
+    }
+    date = addDays(date, 1);
+  }
+
+  return { lastPeriodStart: start, prediction, predictedDates };
+}
+
+export function dayVisual(
+  date: IsoDate,
+  flowByDate: ReadonlyMap<IsoDate, Flow>,
+  marks: CalendarMarks,
+): DayVisual {
+  const flow = flowByDate.get(date);
+  const loggedPeriod = flow != null && isPeriodFlow(flow);
+  const n = cycleDayNumber(marks.lastPeriodStart, date);
+  return {
+    loggedPeriod,
+    spotting: flow === 'spotting',
+    predicted: !loggedPeriod && marks.predictedDates.has(date),
+    cycleDay: n != null && n >= 1 ? n : null,
+  };
+}
+
+export function dayAriaLabel(args: {
+  date: IsoDate;
+  loggedPeriod: boolean;
+  spotting: boolean;
+  predicted: boolean;
+  cycleDay: number | null;
+  isToday: boolean;
+}): string {
+  const parts = [formatLongDate(args.date)];
+  if (args.isToday) parts.push('today');
+  if (args.cycleDay != null) parts.push(`cycle day ${args.cycleDay}`);
+  if (args.loggedPeriod) parts.push('logged period');
+  else if (args.predicted) parts.push('predicted period');
+  if (args.spotting) parts.push('spotting');
+  return parts.join(', ');
+}
+
+function formatLongDate(date: IsoDate): string {
+  const month = MONTH_NAMES[Number(date.slice(5, 7)) - 1];
+  if (month == null) {
+    throw new Error(`Invalid date: ${date}`);
+  }
+  return `${Number(date.slice(8, 10))} ${month} ${date.slice(0, 4)}`;
+}
