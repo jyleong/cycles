@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { todayLocal } from '../../domain/dates';
 import { useDb } from '../DbProvider';
 import { cycleDayNumber } from '../today/cycleDay';
-import { calendarMarks, mucusByDateFromDays } from './calendarModel';
+import {
+  calendarMarks,
+  intercourseDatesFromDays,
+  mucusByDateFromDays,
+} from './calendarModel';
 import { MonthGrid } from './MonthGrid';
 import {
   addCalendarMonths,
@@ -20,10 +24,10 @@ export function CalendarPage() {
   const cells = mondayFirstGrid(month);
   const first = cells[0];
   const last = cells[cells.length - 1];
-  const mucusByDate =
-    first != null && last != null
-      ? mucusByDateFromDays(repo.listDays(first.date, last.date))
-      : new Map();
+  const daysInView =
+    first != null && last != null ? repo.listDays(first.date, last.date) : [];
+  const mucusByDate = mucusByDateFromDays(daysInView);
+  const intercourseDates = intercourseDatesFromDays(daysInView);
   const marks = calendarMarks({
     flowByDate,
     lastPeriodOnboarding: meta.lastPeriodOnboarding,
@@ -59,6 +63,7 @@ export function CalendarPage() {
         today={today}
         flowByDate={flowByDate}
         mucusByDate={mucusByDate}
+        intercourseDates={intercourseDates}
         marks={marks}
         labelledBy="calendar-month-title"
       />
@@ -79,6 +84,10 @@ export function CalendarPage() {
           <span className="legend-swatch legend-swatch--mucus" aria-hidden="true" />
           <span className="legend-swatch legend-swatch--mucus-strong" aria-hidden="true" />
           Mucus (stronger = egg-white)
+        </li>
+        <li>
+          <span className="legend-swatch legend-swatch--intercourse" aria-hidden="true" />
+          Intercourse
         </li>
       </ul>
     </div>

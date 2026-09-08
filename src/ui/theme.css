@@ -235,6 +235,13 @@ textarea {
   line-height: 1.35;
 }
 
+.subsection-label {
+  margin: 0.75rem 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 .today-page .section-label {
   margin-top: 1.25rem;
 }
@@ -364,6 +371,18 @@ textarea {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
 }
 
+.day-cell__intercourse {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid var(--accent);
+}
+
+.day-cell--period .day-cell__intercourse {
+  border-bottom-color: #fff;
+}
+
 .calendar-legend {
   display: flex;
   flex-wrap: wrap;
@@ -433,6 +452,18 @@ textarea {
   box-shadow: 0 0 0 2px var(--accent-soft);
   transform: rotate(45deg);
   margin: 0 3px 0 2px;
+}
+
+.legend-swatch--intercourse {
+  width: 0;
+  height: 0;
+  border-radius: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid var(--accent);
+  border-top: 0;
+  background: transparent;
+  margin: 0 4px;
 }
 
 .settings-page {

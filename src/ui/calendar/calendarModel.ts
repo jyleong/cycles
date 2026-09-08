@@ -35,6 +35,7 @@ export type DayVisual = {
   predicted: boolean;
   cycleDay: number | null;
   mucusMark: MucusMark | null;
+  intercourse: boolean;
 };
 
 export type LoggedMucus = NonNullable<DayLog['mucus']>;
@@ -53,6 +54,17 @@ export function mucusByDateFromDays(
 export function mucusMarkFor(mucus: LoggedMucus | null | undefined): MucusMark | null {
   if (mucus == null) return null;
   return mucus === 'egg_white' ? 'strong' : 'weak';
+}
+
+/** Dates with logged intercourse (count 1 or 2+); null = not logged. */
+export function intercourseDatesFromDays(
+  days: readonly DayLog[],
+): ReadonlySet<IsoDate> {
+  const set = new Set<IsoDate>();
+  for (const day of days) {
+    if (day.intercourse != null) set.add(day.date);
+  }
+  return set;
 }
 
 export function calendarMarks(args: {
@@ -93,6 +105,7 @@ export function dayVisual(
   flowByDate: ReadonlyMap<IsoDate, Flow>,
   marks: CalendarMarks,
   mucusByDate: ReadonlyMap<IsoDate, LoggedMucus> = new Map(),
+  intercourseDates: ReadonlySet<IsoDate> = new Set(),
 ): DayVisual {
   const flow = flowByDate.get(date);
   const loggedPeriod = flow != null && isPeriodFlow(flow);
@@ -103,6 +116,7 @@ export function dayVisual(
     predicted: !loggedPeriod && marks.predictedDates.has(date),
     cycleDay: n != null && n >= 1 ? n : null,
     mucusMark: mucusMarkFor(mucusByDate.get(date)),
+    intercourse: intercourseDates.has(date),
   };
 }
 
@@ -114,6 +128,7 @@ export function dayAriaLabel(args: {
   cycleDay: number | null;
   isToday: boolean;
   mucusMark?: MucusMark | null;
+  intercourse?: boolean;
 }): string {
   const parts = [formatLongDate(args.date)];
   if (args.isToday) parts.push('today');
@@ -123,6 +138,7 @@ export function dayAriaLabel(args: {
   if (args.spotting) parts.push('spotting');
   if (args.mucusMark === 'strong') parts.push('egg-white mucus');
   else if (args.mucusMark === 'weak') parts.push('cervical mucus');
+  if (args.intercourse) parts.push('intercourse');
   return parts.join(', ');
 }
 

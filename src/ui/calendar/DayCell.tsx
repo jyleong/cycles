@@ -11,6 +11,7 @@ export function DayCell({
   predicted,
   cycleDay,
   mucusMark,
+  intercourse,
 }: {
   date: IsoDate;
   inMonth: boolean;
@@ -20,6 +21,7 @@ export function DayCell({
   predicted: boolean;
   cycleDay: number | null;
   mucusMark: MucusMark | null;
+  intercourse: boolean;
 }) {
   const classes = ['day-cell'];
   if (!inMonth) classes.push('day-cell--outside');
@@ -29,6 +31,7 @@ export function DayCell({
   if (spotting && !loggedPeriod) classes.push('day-cell--spotting');
   if (mucusMark === 'weak') classes.push('day-cell--mucus');
   if (mucusMark === 'strong') classes.push('day-cell--mucus-strong');
+  if (intercourse) classes.push('day-cell--intercourse');
 
   return (
     <Link
@@ -42,6 +45,7 @@ export function DayCell({
         cycleDay,
         isToday,
         mucusMark,
+        intercourse,
       })}
       {...(isToday ? { 'aria-current': 'date' as const } : {})}
       data-date={date}
@@ -49,6 +53,7 @@ export function DayCell({
       data-spotting={spotting ? 'true' : undefined}
       data-cycle-day={cycleDay ?? undefined}
       data-mucus={mucusMark ?? undefined}
+      data-intercourse={intercourse ? 'true' : undefined}
     >
       <span className="day-cell__date">{Number(date.slice(8, 10))}</span>
       {spotting && !loggedPeriod ? (
@@ -63,6 +68,9 @@ export function DayCell({
           }
           aria-hidden="true"
         />
+      ) : null}
+      {intercourse ? (
+        <span className="day-cell__intercourse" aria-hidden="true" />
       ) : null}
       {predicted ? (
         <span className="day-cell__predicted-label" aria-hidden="true">

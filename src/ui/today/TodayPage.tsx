@@ -5,7 +5,12 @@ import type { DayLog, Flow } from '../../domain/types';
 import { useDb } from '../DbProvider';
 import { cycleDayNumber, lastPeriodStart } from './cycleDay';
 import { FlowPicker } from './FlowPicker';
+import {
+  IntercourseFields,
+  type IntercourseValue,
+} from './IntercourseFields';
 import { logFlow } from './logFlow';
+import { logIntercourse } from './logIntercourse';
 import { logMucus } from './logMucus';
 import { MucusPicker } from './MucusPicker';
 import { selectedDateFromQuery } from './selectedDate';
@@ -41,6 +46,11 @@ export function TodayPage() {
     setEpoch((n) => n + 1);
   }
 
+  function onIntercourse(next: IntercourseValue) {
+    logIntercourse(repo, selected, next);
+    setEpoch((n) => n + 1);
+  }
+
   return (
     <div className="today-page">
       <div className="date-nav">
@@ -59,6 +69,14 @@ export function TodayPage() {
       <FlowPicker value={day?.flow ?? null} onChange={onFlow} />
       <h2 className="section-label">Cervical mucus</h2>
       <MucusPicker value={day?.mucus ?? null} onChange={onMucus} />
+      <h2 className="section-label">Intercourse</h2>
+      <IntercourseFields
+        value={{
+          intercourse: day?.intercourse ?? null,
+          intercourseProtection: day?.intercourseProtection ?? null,
+        }}
+        onChange={onIntercourse}
+      />
     </div>
   );
 }

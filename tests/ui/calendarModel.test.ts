@@ -5,6 +5,7 @@ import {
   calendarMarks,
   dayAriaLabel,
   dayVisual,
+  intercourseDatesFromDays,
   mucusByDateFromDays,
   mucusMarkFor,
 } from '../../src/ui/calendar/calendarModel';
@@ -123,6 +124,7 @@ describe('dayVisual', () => {
       predicted: false,
       cycleDay: 1,
       mucusMark: null,
+      intercourse: false,
     });
   });
 
@@ -133,6 +135,7 @@ describe('dayVisual', () => {
       predicted: false,
       cycleDay: 5,
       mucusMark: null,
+      intercourse: false,
     });
     expect(dayVisual(parseIsoDate('2026-01-29'), flowByDate, marks)).toEqual({
       loggedPeriod: false,
@@ -140,6 +143,7 @@ describe('dayVisual', () => {
       predicted: true,
       cycleDay: 29,
       mucusMark: null,
+      intercourse: false,
     });
   });
 
@@ -150,6 +154,7 @@ describe('dayVisual', () => {
       predicted: true,
       cycleDay: 30,
       mucusMark: null,
+      intercourse: false,
     });
   });
 
@@ -181,6 +186,28 @@ describe('dayVisual', () => {
       dayVisual(parseIsoDate('2026-01-08'), flowByDate, marks, mucusByDate)
         .mucusMark,
     ).toBeNull();
+  });
+
+  it('marks days with logged intercourse independently of mucus', () => {
+    const intercourseDates = new Set([parseIsoDate('2026-01-06')]);
+    expect(
+      dayVisual(
+        parseIsoDate('2026-01-06'),
+        flowByDate,
+        marks,
+        new Map(),
+        intercourseDates,
+      ),
+    ).toMatchObject({ intercourse: true, mucusMark: null });
+    expect(
+      dayVisual(
+        parseIsoDate('2026-01-07'),
+        flowByDate,
+        marks,
+        new Map(),
+        intercourseDates,
+      ).intercourse,
+    ).toBe(false);
   });
 });
 
@@ -221,6 +248,53 @@ describe('mucus helpers', () => {
     ];
     expect([...mucusByDateFromDays(days).entries()]).toEqual([
       ['2026-01-02', 'none'],
+    ]);
+  });
+});
+
+describe('intercourse helpers', () => {
+  it('intercourseDatesFromDays includes 1 and 2, skips null', () => {
+    const days: DayLog[] = [
+      {
+        date: parseIsoDate('2026-01-01'),
+        flow: null,
+        mucus: null,
+        mucusSensation: null,
+        intercourse: null,
+        intercourseProtection: null,
+        symptoms: [],
+        tags: [],
+        note: '',
+        updatedAt: 't',
+      },
+      {
+        date: parseIsoDate('2026-01-02'),
+        flow: null,
+        mucus: null,
+        mucusSensation: null,
+        intercourse: 1,
+        intercourseProtection: 'none',
+        symptoms: [],
+        tags: [],
+        note: '',
+        updatedAt: 't',
+      },
+      {
+        date: parseIsoDate('2026-01-03'),
+        flow: null,
+        mucus: null,
+        mucusSensation: null,
+        intercourse: 2,
+        intercourseProtection: 'condom',
+        symptoms: [],
+        tags: [],
+        note: '',
+        updatedAt: 't',
+      },
+    ];
+    expect([...intercourseDatesFromDays(days)].sort()).toEqual([
+      '2026-01-02',
+      '2026-01-03',
     ]);
   });
 });
@@ -274,5 +348,20 @@ describe('dayAriaLabel', () => {
         mucusMark: 'strong',
       }),
     ).toBe('7 January 2026, cycle day 7, egg-white mucus');
+  });
+
+  it('names intercourse in the accessible label', () => {
+    expect(
+      dayAriaLabel({
+        date: parseIsoDate('2026-01-08'),
+        loggedPeriod: false,
+        spotting: false,
+        predicted: false,
+        cycleDay: 8,
+        isToday: false,
+        mucusMark: 'weak',
+        intercourse: true,
+      }),
+    ).toBe('8 January 2026, cycle day 8, cervical mucus, intercourse');
   });
 });

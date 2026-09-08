@@ -19,6 +19,7 @@ export function MonthGrid({
   today,
   flowByDate,
   mucusByDate,
+  intercourseDates,
   marks,
   labelledBy,
 }: {
@@ -26,6 +27,7 @@ export function MonthGrid({
   today: IsoDate;
   flowByDate: ReadonlyMap<IsoDate, Flow>;
   mucusByDate: ReadonlyMap<IsoDate, LoggedMucus>;
+  intercourseDates: ReadonlySet<IsoDate>;
   marks: CalendarMarks;
   labelledBy: string;
 }) {
@@ -44,7 +46,13 @@ export function MonthGrid({
       </div>
       <div className="month-grid__days">
         {cells.map((cell) => {
-          const visual = dayVisual(cell.date, flowByDate, marks, mucusByDate);
+          const visual = dayVisual(
+            cell.date,
+            flowByDate,
+            marks,
+            mucusByDate,
+            intercourseDates,
+          );
           return (
             <DayCell
               key={cell.date}
@@ -56,6 +64,7 @@ export function MonthGrid({
               predicted={visual.predicted}
               cycleDay={visual.cycleDay}
               mucusMark={visual.mucusMark}
+              intercourse={visual.intercourse}
             />
           );
         })}
