@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { readLastPath, writeLastPath } from './pwa/lastPath';
 import { AppShell } from './ui/AppShell';
-import { DisclaimerBanner } from './ui/DisclaimerBanner';
 import { useDb } from './ui/DbProvider';
 import { OnboardingPage } from './ui/onboarding/OnboardingPage';
 import { CalendarPage } from './ui/calendar/CalendarPage';
+import { InsightsPage } from './ui/insights/InsightsPage';
 import { InstallHelp } from './ui/settings/InstallHelp';
 import { SettingsPage } from './ui/settings/SettingsPage';
 import { TodayPage } from './ui/today/TodayPage';
@@ -23,15 +23,6 @@ function LastPathTracker() {
   return null;
 }
 
-function Placeholder({ title, disclaimer = false }: { title: string; disclaimer?: boolean }) {
-  return (
-    <>
-      <h1>{title}</h1>
-      {disclaimer ? <DisclaimerBanner /> : null}
-    </>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -43,7 +34,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route path="/today" element={<TodayPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
-          <Route path="/insights" element={<Placeholder title="Insights" disclaimer />} />
+          <Route path="/insights" element={<InsightsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Routes>

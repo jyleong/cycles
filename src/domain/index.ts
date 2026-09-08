@@ -17,3 +17,5 @@ export type { FertileWindow } from './fertileWindow';
 export { fertileWindow } from './fertileWindow';
 export type { Phase } from './phaseForDate';
 export { phaseForDate } from './phaseForDate';
+export type { CycleInsights } from './insights';
+export { buildInsights } from './insights';
