@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { todayLocal } from '../../domain/dates';
 import { useDb } from '../DbProvider';
 import { cycleDayNumber } from '../today/cycleDay';
-import { calendarMarks } from './calendarModel';
+import { calendarMarks, mucusByDateFromDays } from './calendarModel';
 import { MonthGrid } from './MonthGrid';
 import {
   addCalendarMonths,
@@ -17,6 +17,13 @@ export function CalendarPage() {
   const [month, setMonth] = useState(() => yearMonthFromDate(today));
   const meta = repo.getMeta();
   const flowByDate = repo.listFlowByDate();
+  const cells = mondayFirstGrid(month);
+  const first = cells[0];
+  const last = cells[cells.length - 1];
+  const mucusByDate =
+    first != null && last != null
+      ? mucusByDateFromDays(repo.listDays(first.date, last.date))
+      : new Map();
   const marks = calendarMarks({
     flowByDate,
     lastPeriodOnboarding: meta.lastPeriodOnboarding,
@@ -48,9 +55,10 @@ export function CalendarPage() {
         <p className="cycle-day">Cycle day {cycleDayToday}</p>
       ) : null}
       <MonthGrid
-        cells={mondayFirstGrid(month)}
+        cells={cells}
         today={today}
         flowByDate={flowByDate}
+        mucusByDate={mucusByDate}
         marks={marks}
         labelledBy="calendar-month-title"
       />
@@ -66,6 +74,11 @@ export function CalendarPage() {
         <li>
           <span className="legend-swatch legend-swatch--predicted" aria-hidden="true" />
           Predicted period
+        </li>
+        <li>
+          <span className="legend-swatch legend-swatch--mucus" aria-hidden="true" />
+          <span className="legend-swatch legend-swatch--mucus-strong" aria-hidden="true" />
+          Mucus (stronger = egg-white)
         </li>
       </ul>
     </div>

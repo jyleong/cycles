@@ -1,5 +1,5 @@
 import type { Flow, IsoDate } from '../../domain/types';
-import type { CalendarMarks } from './calendarModel';
+import type { CalendarMarks, LoggedMucus } from './calendarModel';
 import { dayVisual } from './calendarModel';
 import { DayCell } from './DayCell';
 import { WEEKDAY_LABELS, type MonthCell } from './monthGrid';
@@ -18,12 +18,14 @@ export function MonthGrid({
   cells,
   today,
   flowByDate,
+  mucusByDate,
   marks,
   labelledBy,
 }: {
   cells: MonthCell[];
   today: IsoDate;
   flowByDate: ReadonlyMap<IsoDate, Flow>;
+  mucusByDate: ReadonlyMap<IsoDate, LoggedMucus>;
   marks: CalendarMarks;
   labelledBy: string;
 }) {
@@ -42,7 +44,7 @@ export function MonthGrid({
       </div>
       <div className="month-grid__days">
         {cells.map((cell) => {
-          const visual = dayVisual(cell.date, flowByDate, marks);
+          const visual = dayVisual(cell.date, flowByDate, marks, mucusByDate);
           return (
             <DayCell
               key={cell.date}
@@ -53,6 +55,7 @@ export function MonthGrid({
               spotting={visual.spotting}
               predicted={visual.predicted}
               cycleDay={visual.cycleDay}
+              mucusMark={visual.mucusMark}
             />
           );
         })}

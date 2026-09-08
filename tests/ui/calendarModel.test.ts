@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { parseIsoDate } from '../../src/domain/dates';
-import type { Flow, IsoDate } from '../../src/domain/types';
+import type { DayLog, Flow, IsoDate } from '../../src/domain/types';
 import {
   calendarMarks,
   dayAriaLabel,
   dayVisual,
+  mucusByDateFromDays,
+  mucusMarkFor,
 } from '../../src/ui/calendar/calendarModel';
 
 function flowMap(entries: Array<[string, Flow]>): Map<IsoDate, Flow> {
@@ -120,6 +122,7 @@ describe('dayVisual', () => {
       spotting: false,
       predicted: false,
       cycleDay: 1,
+      mucusMark: null,
     });
   });
 
@@ -129,12 +132,14 @@ describe('dayVisual', () => {
       spotting: true,
       predicted: false,
       cycleDay: 5,
+      mucusMark: null,
     });
     expect(dayVisual(parseIsoDate('2026-01-29'), flowByDate, marks)).toEqual({
       loggedPeriod: false,
       spotting: true,
       predicted: true,
       cycleDay: 29,
+      mucusMark: null,
     });
   });
 
@@ -144,6 +149,7 @@ describe('dayVisual', () => {
       spotting: false,
       predicted: true,
       cycleDay: 30,
+      mucusMark: null,
     });
   });
 
@@ -151,6 +157,71 @@ describe('dayVisual', () => {
     expect(
       dayVisual(parseIsoDate('2025-12-31'), flowByDate, marks).cycleDay,
     ).toBeNull();
+  });
+
+  it('marks any non-null mucus weakly and egg_white strongly', () => {
+    const mucusByDate = new Map([
+      [parseIsoDate('2026-01-05'), 'none' as const],
+      [parseIsoDate('2026-01-06'), 'creamy' as const],
+      [parseIsoDate('2026-01-07'), 'egg_white' as const],
+    ]);
+    expect(
+      dayVisual(parseIsoDate('2026-01-05'), flowByDate, marks, mucusByDate)
+        .mucusMark,
+    ).toBe('weak');
+    expect(
+      dayVisual(parseIsoDate('2026-01-06'), flowByDate, marks, mucusByDate)
+        .mucusMark,
+    ).toBe('weak');
+    expect(
+      dayVisual(parseIsoDate('2026-01-07'), flowByDate, marks, mucusByDate)
+        .mucusMark,
+    ).toBe('strong');
+    expect(
+      dayVisual(parseIsoDate('2026-01-08'), flowByDate, marks, mucusByDate)
+        .mucusMark,
+    ).toBeNull();
+  });
+});
+
+describe('mucus helpers', () => {
+  it('mucusMarkFor treats none as weak and egg_white as strong', () => {
+    expect(mucusMarkFor(null)).toBeNull();
+    expect(mucusMarkFor('none')).toBe('weak');
+    expect(mucusMarkFor('sticky')).toBe('weak');
+    expect(mucusMarkFor('egg_white')).toBe('strong');
+  });
+
+  it('mucusByDateFromDays skips null mucus rows', () => {
+    const days: DayLog[] = [
+      {
+        date: parseIsoDate('2026-01-01'),
+        flow: null,
+        mucus: null,
+        mucusSensation: null,
+        intercourse: null,
+        intercourseProtection: null,
+        symptoms: [],
+        tags: [],
+        note: '',
+        updatedAt: 't',
+      },
+      {
+        date: parseIsoDate('2026-01-02'),
+        flow: null,
+        mucus: 'none',
+        mucusSensation: null,
+        intercourse: null,
+        intercourseProtection: null,
+        symptoms: [],
+        tags: [],
+        note: '',
+        updatedAt: 't',
+      },
+    ];
+    expect([...mucusByDateFromDays(days).entries()]).toEqual([
+      ['2026-01-02', 'none'],
+    ]);
   });
 });
 
@@ -177,5 +248,31 @@ describe('dayAriaLabel', () => {
         isToday: true,
       }),
     ).toBe('29 January 2026, today, cycle day 29, predicted period, spotting');
+  });
+
+  it('names weak and strong mucus marks in the accessible label', () => {
+    expect(
+      dayAriaLabel({
+        date: parseIsoDate('2026-01-06'),
+        loggedPeriod: false,
+        spotting: false,
+        predicted: false,
+        cycleDay: 6,
+        isToday: false,
+        mucusMark: 'weak',
+      }),
+    ).toBe('6 January 2026, cycle day 6, cervical mucus');
+
+    expect(
+      dayAriaLabel({
+        date: parseIsoDate('2026-01-07'),
+        loggedPeriod: false,
+        spotting: false,
+        predicted: false,
+        cycleDay: 7,
+        isToday: false,
+        mucusMark: 'strong',
+      }),
+    ).toBe('7 January 2026, cycle day 7, egg-white mucus');
   });
 });

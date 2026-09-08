@@ -3,7 +3,7 @@ import { averages } from '../../domain/averages';
 import { buildCycles } from '../../domain/buildCycles';
 import { inferPeriods, isPeriodFlow } from '../../domain/inferPeriods';
 import { predict, type Prediction } from '../../domain/predict';
-import type { Flow, IsoDate } from '../../domain/types';
+import type { DayLog, Flow, IsoDate } from '../../domain/types';
 import { cycleDayNumber, lastPeriodStart } from '../today/cycleDay';
 
 const MONTH_NAMES = [
@@ -21,6 +21,8 @@ const MONTH_NAMES = [
   'December',
 ] as const;
 
+export type MucusMark = 'weak' | 'strong';
+
 export type CalendarMarks = {
   lastPeriodStart: IsoDate | null;
   prediction: Prediction | null;
@@ -32,7 +34,26 @@ export type DayVisual = {
   spotting: boolean;
   predicted: boolean;
   cycleDay: number | null;
+  mucusMark: MucusMark | null;
 };
+
+export type LoggedMucus = NonNullable<DayLog['mucus']>;
+
+/** Non-null mucus only; Clear/`null` is omitted (not recorded). */
+export function mucusByDateFromDays(
+  days: readonly DayLog[],
+): Map<IsoDate, LoggedMucus> {
+  const map = new Map<IsoDate, LoggedMucus>();
+  for (const day of days) {
+    if (day.mucus != null) map.set(day.date, day.mucus);
+  }
+  return map;
+}
+
+export function mucusMarkFor(mucus: LoggedMucus | null | undefined): MucusMark | null {
+  if (mucus == null) return null;
+  return mucus === 'egg_white' ? 'strong' : 'weak';
+}
 
 export function calendarMarks(args: {
   flowByDate: ReadonlyMap<IsoDate, Flow>;
@@ -71,6 +92,7 @@ export function dayVisual(
   date: IsoDate,
   flowByDate: ReadonlyMap<IsoDate, Flow>,
   marks: CalendarMarks,
+  mucusByDate: ReadonlyMap<IsoDate, LoggedMucus> = new Map(),
 ): DayVisual {
   const flow = flowByDate.get(date);
   const loggedPeriod = flow != null && isPeriodFlow(flow);
@@ -80,6 +102,7 @@ export function dayVisual(
     spotting: flow === 'spotting',
     predicted: !loggedPeriod && marks.predictedDates.has(date),
     cycleDay: n != null && n >= 1 ? n : null,
+    mucusMark: mucusMarkFor(mucusByDate.get(date)),
   };
 }
 
@@ -90,6 +113,7 @@ export function dayAriaLabel(args: {
   predicted: boolean;
   cycleDay: number | null;
   isToday: boolean;
+  mucusMark?: MucusMark | null;
 }): string {
   const parts = [formatLongDate(args.date)];
   if (args.isToday) parts.push('today');
@@ -97,6 +121,8 @@ export function dayAriaLabel(args: {
   if (args.loggedPeriod) parts.push('logged period');
   else if (args.predicted) parts.push('predicted period');
   if (args.spotting) parts.push('spotting');
+  if (args.mucusMark === 'strong') parts.push('egg-white mucus');
+  else if (args.mucusMark === 'weak') parts.push('cervical mucus');
   return parts.join(', ');
 }
 

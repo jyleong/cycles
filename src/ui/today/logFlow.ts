@@ -1,7 +1,7 @@
 import type { DayLog, Flow, IsoDate } from '../../domain/types';
 import type { CycleRepo } from '../../storage/repo';
 
-function emptyDay(date: IsoDate, updatedAt: string): DayLog {
+export function emptyDay(date: IsoDate, updatedAt: string): DayLog {
   return {
     date,
     flow: null,

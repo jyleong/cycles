@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { addDays, todayLocal } from '../../domain/dates';
-import type { Flow } from '../../domain/types';
+import type { DayLog, Flow } from '../../domain/types';
 import { useDb } from '../DbProvider';
 import { cycleDayNumber, lastPeriodStart } from './cycleDay';
 import { FlowPicker } from './FlowPicker';
 import { logFlow } from './logFlow';
+import { logMucus } from './logMucus';
+import { MucusPicker } from './MucusPicker';
 import { selectedDateFromQuery } from './selectedDate';
 
 export function TodayPage() {
@@ -34,6 +36,11 @@ export function TodayPage() {
     setEpoch((n) => n + 1);
   }
 
+  function onMucus(mucus: DayLog['mucus']) {
+    logMucus(repo, selected, mucus);
+    setEpoch((n) => n + 1);
+  }
+
   return (
     <div className="today-page">
       <div className="date-nav">
@@ -50,6 +57,8 @@ export function TodayPage() {
       ) : null}
       <h2 className="section-label">Flow</h2>
       <FlowPicker value={day?.flow ?? null} onChange={onFlow} />
+      <h2 className="section-label">Cervical mucus</h2>
+      <MucusPicker value={day?.mucus ?? null} onChange={onMucus} />
     </div>
   );
 }

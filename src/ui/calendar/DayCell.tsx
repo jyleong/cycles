@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import type { IsoDate } from '../../domain/types';
-import { dayAriaLabel } from './calendarModel';
+import { dayAriaLabel, type MucusMark } from './calendarModel';
 
 export function DayCell({
   date,
@@ -10,6 +10,7 @@ export function DayCell({
   spotting,
   predicted,
   cycleDay,
+  mucusMark,
 }: {
   date: IsoDate;
   inMonth: boolean;
@@ -18,6 +19,7 @@ export function DayCell({
   spotting: boolean;
   predicted: boolean;
   cycleDay: number | null;
+  mucusMark: MucusMark | null;
 }) {
   const classes = ['day-cell'];
   if (!inMonth) classes.push('day-cell--outside');
@@ -25,6 +27,8 @@ export function DayCell({
   if (loggedPeriod) classes.push('day-cell--period');
   if (predicted) classes.push('day-cell--predicted');
   if (spotting && !loggedPeriod) classes.push('day-cell--spotting');
+  if (mucusMark === 'weak') classes.push('day-cell--mucus');
+  if (mucusMark === 'strong') classes.push('day-cell--mucus-strong');
 
   return (
     <Link
@@ -37,16 +41,28 @@ export function DayCell({
         predicted,
         cycleDay,
         isToday,
+        mucusMark,
       })}
       {...(isToday ? { 'aria-current': 'date' as const } : {})}
       data-date={date}
       data-period={loggedPeriod ? 'logged' : predicted ? 'predicted' : undefined}
       data-spotting={spotting ? 'true' : undefined}
       data-cycle-day={cycleDay ?? undefined}
+      data-mucus={mucusMark ?? undefined}
     >
       <span className="day-cell__date">{Number(date.slice(8, 10))}</span>
       {spotting && !loggedPeriod ? (
         <span className="day-cell__spot" aria-hidden="true" />
+      ) : null}
+      {mucusMark != null ? (
+        <span
+          className={
+            mucusMark === 'strong'
+              ? 'day-cell__mucus day-cell__mucus--strong'
+              : 'day-cell__mucus'
+          }
+          aria-hidden="true"
+        />
       ) : null}
       {predicted ? (
         <span className="day-cell__predicted-label" aria-hidden="true">

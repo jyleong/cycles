@@ -1,20 +1,6 @@
-import type { DayLog, IsoDate } from '../../domain/types';
+import type { IsoDate } from '../../domain/types';
 import type { CycleRepo } from '../../storage/repo';
-
-function emptyDay(date: IsoDate, updatedAt: string): DayLog {
-  return {
-    date,
-    flow: null,
-    mucus: null,
-    mucusSensation: null,
-    intercourse: null,
-    intercourseProtection: null,
-    symptoms: [],
-    tags: [],
-    note: '',
-    updatedAt,
-  };
-}
+import { emptyDay } from '../today/logFlow';
 
 export function applyOnboarding(
   repo: CycleRepo,
