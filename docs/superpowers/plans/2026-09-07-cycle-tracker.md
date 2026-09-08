@@ -8,7 +8,30 @@
 
 **Tech Stack:** Vite 6, React 19, TypeScript (strict), React Router 7, sql.js, idb-keyval (or raw IndexedDB) for the SQLite ArrayBuffer, date-fns, Vitest, vite-plugin-pwa, pdf-lib. Playwright is deferred until after v1 smoke is usable on device.
 
-**Spec:** `cycle-tracker-requirements-v1.md`
+**Spec:** `cycle-tracker-requirements-v1.md` (also `docs/superpowers/specs/2026-09-07-cycle-tracker-requirements.md`)
+
+## Status (2026-09-07)
+
+**Phase 0 is complete** on branch `feat/phase-0-walking-skeleton` (Tasks 1–16). `npm test`: 19 files, 82 tests, all passing.
+
+| Tasks | Outcome |
+|-------|---------|
+| 1–8 | Domain: civil dates, infer periods, cycles, last-6 averages, predict, fertile-window math, 28-day fixture |
+| 9–10 | `sql.js` + `CycleRepo`; persist ArrayBuffer to IndexedDB |
+| 11–14 | Shell, onboarding, Today flow logging, month calendar (logged vs predicted) |
+| 15–16 | JSON backup/restore, PWA offline shell + A2HS help |
+
+**Locked rulings used in Phase 0**
+
+- Ovulation estimate = `addDays(cycleStart, cycleLength - 14)` (28-day cycle starting Jan 1 → Jan 15, window Jan 10–16).
+- If period days overlap the fertile window, **period wins**.
+- `openMemoryDb` / `openAppDb` are async (sql.js WASM).
+
+**Next: Phase 1 — daily usable (Tasks 17–28)**
+
+Start at **Task 17** (cervical mucus logging + calendar mark), then 18 intercourse, 19 symptoms/mood/notes/tags, 20 customize chips, 21 fertile window on calendar, 22 Insights, 23–24 CSV/PDF, 25 reminder banner, 26 Settings completeness, 27 a11y pass, 28 device QA.
+
+Do not implement v1.1 items (exclude cycle, Clue import, PIN, multi-day paint, BBT, partner sync).
 
 ## Global Constraints
 
@@ -128,9 +151,11 @@ tests/
 
 ---
 
-# Phase 0 — Walking skeleton
+# Phase 0 — Walking skeleton ✅ complete
 
 Deliverable: installable (or at least offline-capable) app where she onboards, logs flow, sees inferred period + next-period prediction on a month calendar, and downloads a JSON backup. Data survives refresh.
+
+**Done.** See Status above. Remaining work starts at Phase 1 Task 17.
 
 ---
 
@@ -1044,13 +1069,15 @@ git add vite.config.ts index.html public src/ui/settings/InstallHelp.tsx src/pwa
 git commit -m "feat: pwa offline shell and add-to-home-screen help"
 ```
 
-**Phase 0 exit criteria:** domain tests green; onboard → log flow → calendar prediction → JSON backup → refresh/offline still works.
+**Phase 0 exit criteria:** domain tests green; onboard → log flow → calendar prediction → JSON backup → refresh/offline still works. **Met** (automated tests + CDP checks during Tasks 12–16; real iPhone A2HS still a device QA item in Task 28).
 
 ---
 
-# Phase 1 — Daily usable (v1)
+# Phase 1 — Daily usable (v1) ← next
 
 Deliverable: mucus, intercourse, curated symptoms, notes, tags, fertile window + marks on calendar, basic insights, CSV + PDF, reminder banner, customize chips.
+
+**Not started.** First task: 17 (cervical mucus).
 
 ---
 
