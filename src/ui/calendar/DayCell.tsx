@@ -9,6 +9,8 @@ export function DayCell({
   loggedPeriod,
   spotting,
   predicted,
+  fertile,
+  ovulationEstimate,
   cycleDay,
   mucusMark,
   intercourse,
@@ -20,6 +22,8 @@ export function DayCell({
   loggedPeriod: boolean;
   spotting: boolean;
   predicted: boolean;
+  fertile: boolean;
+  ovulationEstimate: boolean;
   cycleDay: number | null;
   mucusMark: MucusMark | null;
   intercourse: boolean;
@@ -30,6 +34,7 @@ export function DayCell({
   if (isToday) classes.push('day-cell--today');
   if (loggedPeriod) classes.push('day-cell--period');
   if (predicted) classes.push('day-cell--predicted');
+  if (fertile) classes.push('day-cell--fertile');
   if (spotting && !loggedPeriod) classes.push('day-cell--spotting');
   if (mucusMark === 'weak') classes.push('day-cell--mucus');
   if (mucusMark === 'strong') classes.push('day-cell--mucus-strong');
@@ -45,6 +50,8 @@ export function DayCell({
         loggedPeriod,
         spotting,
         predicted,
+        fertile,
+        ovulationEstimate,
         cycleDay,
         isToday,
         mucusMark,
@@ -55,6 +62,8 @@ export function DayCell({
       data-date={date}
       data-period={loggedPeriod ? 'logged' : predicted ? 'predicted' : undefined}
       data-spotting={spotting ? 'true' : undefined}
+      data-fertile={fertile ? 'true' : undefined}
+      data-ovulation-estimate={ovulationEstimate ? 'true' : undefined}
       data-cycle-day={cycleDay ?? undefined}
       data-mucus={mucusMark ?? undefined}
       data-intercourse={intercourse ? 'true' : undefined}
@@ -83,6 +92,11 @@ export function DayCell({
       {predicted ? (
         <span className="day-cell__predicted-label" aria-hidden="true">
           predicted
+        </span>
+      ) : null}
+      {ovulationEstimate ? (
+        <span className="day-cell__est-label" aria-hidden="true">
+          est.
         </span>
       ) : null}
     </Link>

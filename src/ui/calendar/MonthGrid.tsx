@@ -65,6 +65,8 @@ export function MonthGrid({
               loggedPeriod={visual.loggedPeriod}
               spotting={visual.spotting}
               predicted={visual.predicted}
+              fertile={visual.fertile}
+              ovulationEstimate={visual.ovulationEstimate}
               cycleDay={visual.cycleDay}
               mucusMark={visual.mucusMark}
               intercourse={visual.intercourse}

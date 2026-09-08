@@ -6,6 +6,7 @@ import {
   dayAriaLabel,
   dayHasOtherData,
   dayVisual,
+  inclusiveDateSet,
   intercourseDatesFromDays,
   mucusByDateFromDays,
   mucusMarkFor,
@@ -88,6 +89,8 @@ describe('calendarMarks', () => {
     expect(marks.lastPeriodStart).toBeNull();
     expect(marks.prediction).toBeNull();
     expect(marks.predictedDates.size).toBe(0);
+    expect(marks.fertileDates.size).toBe(0);
+    expect(marks.ovulationEstimateDates.size).toBe(0);
   });
 
   it('uses historical averages once two complete cycles exist', () => {
@@ -105,6 +108,62 @@ describe('calendarMarks', () => {
       periodStart: '2026-04-01',
       periodEndInclusive: '2026-04-01',
     });
+  });
+
+  it('marks estimated fertile windows for current and next cycle (28-day offset 14)', () => {
+    const flowByDate = flowMap([
+      ['2026-01-01', 'medium'],
+      ['2026-01-02', 'medium'],
+      ['2026-01-03', 'light'],
+      ['2026-01-04', 'light'],
+      ['2026-01-05', 'light'],
+    ]);
+    const marks = calendarMarks({ flowByDate, ...janDefaults });
+    expect(marks.prediction?.cycleLengthUsed).toBe(28);
+    // Current: start Jan 1 → ovulation Jan 15 → window Jan 10–16
+    expect([...marks.fertileDates].sort()).toEqual([
+      '2026-01-10',
+      '2026-01-11',
+      '2026-01-12',
+      '2026-01-13',
+      '2026-01-14',
+      '2026-01-15',
+      '2026-01-16',
+      // Next: predicted start Jan 29 → ovulation Feb 12 → window Feb 7–13
+      '2026-02-07',
+      '2026-02-08',
+      '2026-02-09',
+      '2026-02-10',
+      '2026-02-11',
+      '2026-02-12',
+      '2026-02-13',
+    ]);
+    expect([...marks.ovulationEstimateDates].sort()).toEqual([
+      '2026-01-15',
+      '2026-02-12',
+    ]);
+  });
+});
+
+describe('inclusiveDateSet', () => {
+  it('builds an inclusive civil-date set from start through end', () => {
+    expect([
+      ...inclusiveDateSet(parseIsoDate('2026-01-10'), parseIsoDate('2026-01-16')),
+    ]).toEqual([
+      '2026-01-10',
+      '2026-01-11',
+      '2026-01-12',
+      '2026-01-13',
+      '2026-01-14',
+      '2026-01-15',
+      '2026-01-16',
+    ]);
+  });
+
+  it('returns a single day when start equals end', () => {
+    expect([
+      ...inclusiveDateSet(parseIsoDate('2026-01-15'), parseIsoDate('2026-01-15')),
+    ]).toEqual(['2026-01-15']);
   });
 });
 
@@ -124,6 +183,8 @@ describe('dayVisual', () => {
       loggedPeriod: true,
       spotting: false,
       predicted: false,
+      fertile: false,
+      ovulationEstimate: false,
       cycleDay: 1,
       mucusMark: null,
       intercourse: false,
@@ -136,6 +197,8 @@ describe('dayVisual', () => {
       loggedPeriod: false,
       spotting: true,
       predicted: false,
+      fertile: false,
+      ovulationEstimate: false,
       cycleDay: 5,
       mucusMark: null,
       intercourse: false,
@@ -145,6 +208,8 @@ describe('dayVisual', () => {
       loggedPeriod: false,
       spotting: true,
       predicted: true,
+      fertile: false,
+      ovulationEstimate: false,
       cycleDay: 29,
       mucusMark: null,
       intercourse: false,
@@ -157,10 +222,32 @@ describe('dayVisual', () => {
       loggedPeriod: false,
       spotting: false,
       predicted: true,
+      fertile: false,
+      ovulationEstimate: false,
       cycleDay: 30,
       mucusMark: null,
       intercourse: false,
       otherData: false,
+    });
+  });
+
+  it('marks estimated fertile days and the ovulationEstimate day', () => {
+    expect(dayVisual(parseIsoDate('2026-01-10'), flowByDate, marks)).toMatchObject({
+      fertile: true,
+      ovulationEstimate: false,
+      predicted: false,
+    });
+    expect(dayVisual(parseIsoDate('2026-01-15'), flowByDate, marks)).toMatchObject({
+      fertile: true,
+      ovulationEstimate: true,
+    });
+    expect(dayVisual(parseIsoDate('2026-01-16'), flowByDate, marks)).toMatchObject({
+      fertile: true,
+      ovulationEstimate: false,
+    });
+    expect(dayVisual(parseIsoDate('2026-01-17'), flowByDate, marks)).toMatchObject({
+      fertile: false,
+      ovulationEstimate: false,
     });
   });
 
@@ -480,5 +567,35 @@ describe('dayAriaLabel', () => {
         otherData: true,
       }),
     ).toBe('9 January 2026, cycle day 9, has other data');
+  });
+
+  it('names estimated fertile window without claiming certain ovulation', () => {
+    expect(
+      dayAriaLabel({
+        date: parseIsoDate('2026-01-10'),
+        loggedPeriod: false,
+        spotting: false,
+        predicted: false,
+        fertile: true,
+        ovulationEstimate: false,
+        cycleDay: 10,
+        isToday: false,
+      }),
+    ).toBe('10 January 2026, cycle day 10, estimated fertile window');
+
+    expect(
+      dayAriaLabel({
+        date: parseIsoDate('2026-01-15'),
+        loggedPeriod: false,
+        spotting: false,
+        predicted: false,
+        fertile: true,
+        ovulationEstimate: true,
+        cycleDay: 15,
+        isToday: false,
+      }),
+    ).toBe(
+      '15 January 2026, cycle day 15, estimated fertile window, estimated ovulation',
+    );
   });
 });

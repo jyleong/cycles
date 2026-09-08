@@ -84,6 +84,10 @@ export function CalendarPage() {
           Predicted period
         </li>
         <li>
+          <span className="legend-swatch legend-swatch--fertile" aria-hidden="true" />
+          Estimated fertile window
+        </li>
+        <li>
           <span className="legend-swatch legend-swatch--mucus" aria-hidden="true" />
           <span className="legend-swatch legend-swatch--mucus-strong" aria-hidden="true" />
           Mucus (stronger = egg-white)

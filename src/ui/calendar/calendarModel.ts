@@ -1,6 +1,7 @@
 import { addDays, compareIso } from '../../domain/dates';
 import { averages } from '../../domain/averages';
 import { buildCycles } from '../../domain/buildCycles';
+import { fertileWindow } from '../../domain/fertileWindow';
 import { inferPeriods, isPeriodFlow } from '../../domain/inferPeriods';
 import { predict, type Prediction } from '../../domain/predict';
 import type { DayLog, Flow, IsoDate } from '../../domain/types';
@@ -27,12 +28,16 @@ export type CalendarMarks = {
   lastPeriodStart: IsoDate | null;
   prediction: Prediction | null;
   predictedDates: ReadonlySet<IsoDate>;
+  fertileDates: ReadonlySet<IsoDate>;
+  ovulationEstimateDates: ReadonlySet<IsoDate>;
 };
 
 export type DayVisual = {
   loggedPeriod: boolean;
   spotting: boolean;
   predicted: boolean;
+  fertile: boolean;
+  ovulationEstimate: boolean;
   cycleDay: number | null;
   mucusMark: MucusMark | null;
   intercourse: boolean;
@@ -88,6 +93,27 @@ export function otherDataDatesFromDays(
   return set;
 }
 
+/** Inclusive civil-date set from start through end. */
+export function inclusiveDateSet(start: IsoDate, end: IsoDate): Set<IsoDate> {
+  const set = new Set<IsoDate>();
+  let date = start;
+  while (compareIso(date, end) <= 0) {
+    set.add(date);
+    date = addDays(date, 1);
+  }
+  return set;
+}
+
+function emptyMarks(): CalendarMarks {
+  return {
+    lastPeriodStart: null,
+    prediction: null,
+    predictedDates: new Set(),
+    fertileDates: new Set(),
+    ovulationEstimateDates: new Set(),
+  };
+}
+
 export function calendarMarks(args: {
   flowByDate: ReadonlyMap<IsoDate, Flow>;
   lastPeriodOnboarding: IsoDate | null;
@@ -96,7 +122,7 @@ export function calendarMarks(args: {
 }): CalendarMarks {
   const start = lastPeriodStart(args.flowByDate, args.lastPeriodOnboarding);
   if (start == null) {
-    return { lastPeriodStart: null, prediction: null, predictedDates: new Set() };
+    return emptyMarks();
   }
 
   const prediction = predict({
@@ -118,7 +144,25 @@ export function calendarMarks(args: {
     date = addDays(date, 1);
   }
 
-  return { lastPeriodStart: start, prediction, predictedDates };
+  const fertileDates = new Set<IsoDate>();
+  const ovulationEstimateDates = new Set<IsoDate>();
+  const cycleLength = prediction.cycleLengthUsed;
+  // Current cycle from last period; next from predicted period start (same length).
+  for (const cycleStart of [start, prediction.periodStart]) {
+    const window = fertileWindow(cycleStart, cycleLength);
+    for (const d of inclusiveDateSet(window.start, window.end)) {
+      fertileDates.add(d);
+    }
+    ovulationEstimateDates.add(window.ovulationEstimate);
+  }
+
+  return {
+    lastPeriodStart: start,
+    prediction,
+    predictedDates,
+    fertileDates,
+    ovulationEstimateDates,
+  };
 }
 
 export function dayVisual(
@@ -136,6 +180,8 @@ export function dayVisual(
     loggedPeriod,
     spotting: flow === 'spotting',
     predicted: !loggedPeriod && marks.predictedDates.has(date),
+    fertile: marks.fertileDates.has(date),
+    ovulationEstimate: marks.ovulationEstimateDates.has(date),
     cycleDay: n != null && n >= 1 ? n : null,
     mucusMark: mucusMarkFor(mucusByDate.get(date)),
     intercourse: intercourseDates.has(date),
@@ -148,6 +194,8 @@ export function dayAriaLabel(args: {
   loggedPeriod: boolean;
   spotting: boolean;
   predicted: boolean;
+  fertile?: boolean;
+  ovulationEstimate?: boolean;
   cycleDay: number | null;
   isToday: boolean;
   mucusMark?: MucusMark | null;
@@ -160,6 +208,8 @@ export function dayAriaLabel(args: {
   if (args.loggedPeriod) parts.push('logged period');
   else if (args.predicted) parts.push('predicted period');
   if (args.spotting) parts.push('spotting');
+  if (args.fertile) parts.push('estimated fertile window');
+  if (args.ovulationEstimate) parts.push('estimated ovulation');
   if (args.mucusMark === 'strong') parts.push('egg-white mucus');
   else if (args.mucusMark === 'weak') parts.push('cervical mucus');
   if (args.intercourse) parts.push('intercourse');

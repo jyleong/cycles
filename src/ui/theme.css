@@ -9,6 +9,8 @@
   --period: #5c3333;
   --period-soft: #b08989;
   --period-hatch: rgba(92, 51, 51, 0.2);
+  --fertile: #2f6b66;
+  --fertile-dot: rgba(47, 107, 102, 0.35);
   --tap-min: 44px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -337,6 +339,46 @@ textarea {
   line-height: 1;
 }
 
+/* Dotted outline + polka dots — shape-distinct from predicted hatch. */
+.day-cell--fertile:not(.day-cell--period) {
+  border-color: var(--fertile);
+  border-style: dotted;
+  background-image: radial-gradient(
+    var(--fertile-dot) 1.1px,
+    transparent 1.2px
+  );
+  background-size: 6px 6px;
+}
+
+.day-cell--fertile.day-cell--predicted:not(.day-cell--period) {
+  /* Keep predicted dashed border; layer fertile dots underneath. */
+  border-style: dashed;
+  border-color: var(--period);
+  background-image:
+    radial-gradient(var(--fertile-dot) 1.1px, transparent 1.2px),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0,
+      transparent 4px,
+      var(--period-hatch) 4px,
+      var(--period-hatch) 8px
+    );
+  background-size: 6px 6px, auto;
+}
+
+.day-cell__est-label {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: var(--fertile);
+  line-height: 1;
+}
+
+.day-cell--period .day-cell__est-label {
+  color: #fff;
+}
+
 .day-cell__spot {
   width: 6px;
   height: 6px;
@@ -431,6 +473,15 @@ textarea {
     var(--period-hatch) 3px,
     var(--period-hatch) 6px
   );
+}
+
+.legend-swatch--fertile {
+  border: 2px dotted var(--fertile);
+  background-image: radial-gradient(
+    var(--fertile-dot) 1.1px,
+    transparent 1.2px
+  );
+  background-size: 5px 5px;
 }
 
 .legend-swatch--mucus {
