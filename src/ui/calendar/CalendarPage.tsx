@@ -6,6 +6,7 @@ import {
   calendarMarks,
   intercourseDatesFromDays,
   mucusByDateFromDays,
+  otherDataDatesFromDays,
 } from './calendarModel';
 import { MonthGrid } from './MonthGrid';
 import {
@@ -28,6 +29,7 @@ export function CalendarPage() {
     first != null && last != null ? repo.listDays(first.date, last.date) : [];
   const mucusByDate = mucusByDateFromDays(daysInView);
   const intercourseDates = intercourseDatesFromDays(daysInView);
+  const otherDataDates = otherDataDatesFromDays(daysInView);
   const marks = calendarMarks({
     flowByDate,
     lastPeriodOnboarding: meta.lastPeriodOnboarding,
@@ -64,6 +66,7 @@ export function CalendarPage() {
         flowByDate={flowByDate}
         mucusByDate={mucusByDate}
         intercourseDates={intercourseDates}
+        otherDataDates={otherDataDates}
         marks={marks}
         labelledBy="calendar-month-title"
       />
@@ -88,6 +91,10 @@ export function CalendarPage() {
         <li>
           <span className="legend-swatch legend-swatch--intercourse" aria-hidden="true" />
           Intercourse
+        </li>
+        <li>
+          <span className="legend-swatch legend-swatch--other-data" aria-hidden="true" />
+          Symptoms, note, or tags
         </li>
       </ul>
     </div>

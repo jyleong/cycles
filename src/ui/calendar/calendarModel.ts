@@ -36,6 +36,7 @@ export type DayVisual = {
   cycleDay: number | null;
   mucusMark: MucusMark | null;
   intercourse: boolean;
+  otherData: boolean;
 };
 
 export type LoggedMucus = NonNullable<DayLog['mucus']>;
@@ -63,6 +64,26 @@ export function intercourseDatesFromDays(
   const set = new Set<IsoDate>();
   for (const day of days) {
     if (day.intercourse != null) set.add(day.date);
+  }
+  return set;
+}
+
+/** True when note, tags, or symptoms are present (independent of flow/mucus/intercourse). */
+export function dayHasOtherData(day: Pick<DayLog, 'note' | 'tags' | 'symptoms'>): boolean {
+  return (
+    day.note.trim().length > 0 ||
+    day.tags.length > 0 ||
+    day.symptoms.length > 0
+  );
+}
+
+/** Dates with note, tags, or symptoms. */
+export function otherDataDatesFromDays(
+  days: readonly DayLog[],
+): ReadonlySet<IsoDate> {
+  const set = new Set<IsoDate>();
+  for (const day of days) {
+    if (dayHasOtherData(day)) set.add(day.date);
   }
   return set;
 }
@@ -106,6 +127,7 @@ export function dayVisual(
   marks: CalendarMarks,
   mucusByDate: ReadonlyMap<IsoDate, LoggedMucus> = new Map(),
   intercourseDates: ReadonlySet<IsoDate> = new Set(),
+  otherDataDates: ReadonlySet<IsoDate> = new Set(),
 ): DayVisual {
   const flow = flowByDate.get(date);
   const loggedPeriod = flow != null && isPeriodFlow(flow);
@@ -117,6 +139,7 @@ export function dayVisual(
     cycleDay: n != null && n >= 1 ? n : null,
     mucusMark: mucusMarkFor(mucusByDate.get(date)),
     intercourse: intercourseDates.has(date),
+    otherData: otherDataDates.has(date),
   };
 }
 
@@ -129,6 +152,7 @@ export function dayAriaLabel(args: {
   isToday: boolean;
   mucusMark?: MucusMark | null;
   intercourse?: boolean;
+  otherData?: boolean;
 }): string {
   const parts = [formatLongDate(args.date)];
   if (args.isToday) parts.push('today');
@@ -139,6 +163,7 @@ export function dayAriaLabel(args: {
   if (args.mucusMark === 'strong') parts.push('egg-white mucus');
   else if (args.mucusMark === 'weak') parts.push('cervical mucus');
   if (args.intercourse) parts.push('intercourse');
+  if (args.otherData) parts.push('has other data');
   return parts.join(', ');
 }
 

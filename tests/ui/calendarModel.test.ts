@@ -4,10 +4,12 @@ import type { DayLog, Flow, IsoDate } from '../../src/domain/types';
 import {
   calendarMarks,
   dayAriaLabel,
+  dayHasOtherData,
   dayVisual,
   intercourseDatesFromDays,
   mucusByDateFromDays,
   mucusMarkFor,
+  otherDataDatesFromDays,
 } from '../../src/ui/calendar/calendarModel';
 
 function flowMap(entries: Array<[string, Flow]>): Map<IsoDate, Flow> {
@@ -125,6 +127,7 @@ describe('dayVisual', () => {
       cycleDay: 1,
       mucusMark: null,
       intercourse: false,
+      otherData: false,
     });
   });
 
@@ -136,6 +139,7 @@ describe('dayVisual', () => {
       cycleDay: 5,
       mucusMark: null,
       intercourse: false,
+      otherData: false,
     });
     expect(dayVisual(parseIsoDate('2026-01-29'), flowByDate, marks)).toEqual({
       loggedPeriod: false,
@@ -144,6 +148,7 @@ describe('dayVisual', () => {
       cycleDay: 29,
       mucusMark: null,
       intercourse: false,
+      otherData: false,
     });
   });
 
@@ -155,6 +160,7 @@ describe('dayVisual', () => {
       cycleDay: 30,
       mucusMark: null,
       intercourse: false,
+      otherData: false,
     });
   });
 
@@ -198,7 +204,7 @@ describe('dayVisual', () => {
         new Map(),
         intercourseDates,
       ),
-    ).toMatchObject({ intercourse: true, mucusMark: null });
+    ).toMatchObject({ intercourse: true, mucusMark: null, otherData: false });
     expect(
       dayVisual(
         parseIsoDate('2026-01-07'),
@@ -207,6 +213,34 @@ describe('dayVisual', () => {
         new Map(),
         intercourseDates,
       ).intercourse,
+    ).toBe(false);
+  });
+
+  it('marks days with other data independently of mucus and intercourse', () => {
+    const otherDataDates = new Set([parseIsoDate('2026-01-06')]);
+    expect(
+      dayVisual(
+        parseIsoDate('2026-01-06'),
+        flowByDate,
+        marks,
+        new Map(),
+        new Set(),
+        otherDataDates,
+      ),
+    ).toMatchObject({
+      otherData: true,
+      mucusMark: null,
+      intercourse: false,
+    });
+    expect(
+      dayVisual(
+        parseIsoDate('2026-01-07'),
+        flowByDate,
+        marks,
+        new Map(),
+        new Set(),
+        otherDataDates,
+      ).otherData,
     ).toBe(false);
   });
 });
@@ -299,6 +333,75 @@ describe('intercourse helpers', () => {
   });
 });
 
+describe('other data helpers', () => {
+  it('dayHasOtherData is true for note, tags, or symptoms', () => {
+    expect(
+      dayHasOtherData({ note: '', tags: [], symptoms: [] }),
+    ).toBe(false);
+    expect(
+      dayHasOtherData({ note: '  ', tags: [], symptoms: [] }),
+    ).toBe(false);
+    expect(
+      dayHasOtherData({ note: 'hi', tags: [], symptoms: [] }),
+    ).toBe(true);
+    expect(
+      dayHasOtherData({ note: '', tags: ['Travel'], symptoms: [] }),
+    ).toBe(true);
+    expect(
+      dayHasOtherData({
+        note: '',
+        tags: [],
+        symptoms: [{ id: 'cramps', intensity: 'mild' }],
+      }),
+    ).toBe(true);
+  });
+
+  it('otherDataDatesFromDays includes note/tags/symptoms independently of flow', () => {
+    const days: DayLog[] = [
+      {
+        date: parseIsoDate('2026-01-01'),
+        flow: 'medium',
+        mucus: null,
+        mucusSensation: null,
+        intercourse: null,
+        intercourseProtection: null,
+        symptoms: [],
+        tags: [],
+        note: '',
+        updatedAt: 't',
+      },
+      {
+        date: parseIsoDate('2026-01-02'),
+        flow: null,
+        mucus: 'creamy',
+        mucusSensation: null,
+        intercourse: 1,
+        intercourseProtection: 'none',
+        symptoms: [],
+        tags: [],
+        note: 'note only',
+        updatedAt: 't',
+      },
+      {
+        date: parseIsoDate('2026-01-03'),
+        flow: null,
+        mucus: null,
+        mucusSensation: null,
+        intercourse: null,
+        intercourseProtection: null,
+        symptoms: [{ id: 'happy' }],
+        tags: ['Work'],
+        note: '',
+        updatedAt: 't',
+      },
+    ];
+    expect([...otherDataDatesFromDays(days)].sort()).toEqual([
+      '2026-01-02',
+      '2026-01-03',
+    ]);
+  });
+});
+
 describe('dayAriaLabel', () => {
   it('names logged period, spotting, predicted, cycle day, and today without relying on color', () => {
     expect(
@@ -363,5 +466,19 @@ describe('dayAriaLabel', () => {
         intercourse: true,
       }),
     ).toBe('8 January 2026, cycle day 8, cervical mucus, intercourse');
+  });
+
+  it('names other data in the accessible label', () => {
+    expect(
+      dayAriaLabel({
+        date: parseIsoDate('2026-01-09'),
+        loggedPeriod: false,
+        spotting: false,
+        predicted: false,
+        cycleDay: 9,
+        isToday: false,
+        otherData: true,
+      }),
+    ).toBe('9 January 2026, cycle day 9, has other data');
   });
 });

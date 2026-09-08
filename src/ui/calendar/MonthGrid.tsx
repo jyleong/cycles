@@ -20,6 +20,7 @@ export function MonthGrid({
   flowByDate,
   mucusByDate,
   intercourseDates,
+  otherDataDates,
   marks,
   labelledBy,
 }: {
@@ -28,6 +29,7 @@ export function MonthGrid({
   flowByDate: ReadonlyMap<IsoDate, Flow>;
   mucusByDate: ReadonlyMap<IsoDate, LoggedMucus>;
   intercourseDates: ReadonlySet<IsoDate>;
+  otherDataDates: ReadonlySet<IsoDate>;
   marks: CalendarMarks;
   labelledBy: string;
 }) {
@@ -52,6 +54,7 @@ export function MonthGrid({
             marks,
             mucusByDate,
             intercourseDates,
+            otherDataDates,
           );
           return (
             <DayCell
@@ -65,6 +68,7 @@ export function MonthGrid({
               cycleDay={visual.cycleDay}
               mucusMark={visual.mucusMark}
               intercourse={visual.intercourse}
+              otherData={visual.otherData}
             />
           );
         })}

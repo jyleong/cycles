@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { addDays, todayLocal } from '../../domain/dates';
 import type { DayLog, Flow } from '../../domain/types';
@@ -12,8 +12,15 @@ import {
 import { logFlow } from './logFlow';
 import { logIntercourse } from './logIntercourse';
 import { logMucus } from './logMucus';
+import { logNote } from './logNote';
+import { ensureCustomTag, logTags } from './logTags';
+import { logSymptoms } from './logSymptoms';
 import { MucusPicker } from './MucusPicker';
 import { selectedDateFromQuery } from './selectedDate';
+import { SymptomChips } from './SymptomChips';
+import { TagField } from './TagField';
+
+const NOTE_DEBOUNCE_MS = 300;
 
 export function TodayPage() {
   const repo = useDb();
@@ -26,6 +33,20 @@ export function TodayPage() {
     lastPeriodStart(repo.listFlowByDate(), repo.getMeta().lastPeriodOnboarding),
     selected,
   );
+  const [noteDraft, setNoteDraft] = useState(day?.note ?? '');
+
+  useEffect(() => {
+    setNoteDraft(day?.note ?? '');
+  }, [selected, day?.note]);
+
+  useEffect(() => {
+    if (noteDraft === (day?.note ?? '')) return;
+    const handle = window.setTimeout(() => {
+      logNote(repo, selected, noteDraft);
+      setEpoch((n) => n + 1);
+    }, NOTE_DEBOUNCE_MS);
+    return () => window.clearTimeout(handle);
+  }, [noteDraft, day?.note, repo, selected]);
 
   function go(delta: number) {
     const next = addDays(selected, delta);
@@ -48,6 +69,16 @@ export function TodayPage() {
 
   function onIntercourse(next: IntercourseValue) {
     logIntercourse(repo, selected, next);
+    setEpoch((n) => n + 1);
+  }
+
+  function onSymptoms(symptoms: DayLog['symptoms']) {
+    logSymptoms(repo, selected, symptoms);
+    setEpoch((n) => n + 1);
+  }
+
+  function onTags(tags: string[]) {
+    logTags(repo, selected, tags);
     setEpoch((n) => n + 1);
   }
 
@@ -76,6 +107,26 @@ export function TodayPage() {
           intercourseProtection: day?.intercourseProtection ?? null,
         }}
         onChange={onIntercourse}
+      />
+      <h2 className="section-label">Symptoms</h2>
+      <SymptomChips value={day?.symptoms ?? []} onChange={onSymptoms} />
+      <h2 className="section-label">Tags</h2>
+      <TagField
+        selected={day?.tags ?? []}
+        catalog={repo.listTags()}
+        onChange={onTags}
+        onEnsureTag={(label) => ensureCustomTag(repo, label)}
+      />
+      <h2 className="section-label">
+        <label htmlFor="day-note">Note</label>
+      </h2>
+      <textarea
+        id="day-note"
+        className="day-note"
+        value={noteDraft}
+        onChange={(e) => setNoteDraft(e.target.value)}
+        rows={3}
+        placeholder="Optional note"
       />
     </div>
   );
