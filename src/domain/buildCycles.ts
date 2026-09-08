@@ -1,8 +1,6 @@
 import { diffDays } from './dates';
 import type { Cycle, Period } from './types';
 
-export type { Cycle };
-
 export function buildCycles(periods: Period[]): Cycle[] {
   return periods.map((period, i) => {
     const next = periods[i + 1];

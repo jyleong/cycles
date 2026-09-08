@@ -1,8 +1,6 @@
 import { compareIso, diffDays } from './dates';
 import type { Flow, IsoDate, Period } from './types';
 
-export type { Flow, Period };
-
 export function isPeriodFlow(flow: Flow): boolean {
   return flow !== 'spotting';
 }
