@@ -27,9 +27,11 @@
 - If period days overlap the fertile window, **period wins**.
 - `openMemoryDb` / `openAppDb` are async (sql.js WASM).
 
-**Next: Phase 1 — daily usable (Tasks 17–28)**
+**Phase 1 logging (Tasks 17–19)** is on `feat/phase-1-logging` (not merged). Mucus, intercourse, symptoms/mood/notes/tags + calendar marks.
 
-Start at **Task 17** (cervical mucus logging + calendar mark), then 18 intercourse, 19 symptoms/mood/notes/tags, 20 customize chips, 21 fertile window on calendar, 22 Insights, 23–24 CSV/PDF, 25 reminder banner, 26 Settings completeness, 27 a11y pass, 28 device QA.
+**Next:** Tasks 20–25 (customize chips, fertile window on calendar, Insights, CSV/PDF, reminder banner). Keep the current pattern: `DbProvider` + `useDb()` + `log*` helpers in `src/ui/`. Do **not** introduce an application/use-case layer yet.
+
+**After Task 25:** extract a use-case / application module (see Task 25a). Then 26 Settings completeness, 27 a11y, 28 device QA.
 
 Do not implement v1.1 items (exclude cycle, Clue import, PIN, multi-day paint, BBT, partner sync).
 
@@ -1077,7 +1079,7 @@ git commit -m "feat: pwa offline shell and add-to-home-screen help"
 
 Deliverable: mucus, intercourse, curated symptoms, notes, tags, fertile window + marks on calendar, basic insights, CSV + PDF, reminder banner, customize chips.
 
-**Not started.** First task: 17 (cervical mucus).
+Tasks 17–19 done on `feat/phase-1-logging`. Next implementable task: **20**. Use-case extraction is Task 25a, after reminders, not before.
 
 ---
 
@@ -1330,6 +1332,20 @@ Do not implement a push server.
 git add src/ui/reminders src/ui/AppShell.tsx src/ui/settings/SettingsPage.tsx
 git commit -m "feat: estimated period reminder banner with iOS fallback copy"
 ```
+
+---
+
+### Task 25a: Extract application use-cases (after 25, before 26)
+
+**Why now, not earlier:** Today/Calendar/Insights/export/reminders exist, so the orchestration is visible. Pages currently call `useDb()` and `log*` helpers directly. Domain (`src/domain`) and `CycleRepo` stay as they are.
+
+**Do not do this during Tasks 20–25.**
+
+**Intent:**
+- Add `src/app/` (or similar) with use-cases: log flow/mucus/intercourse/symptoms, get today view, get calendar marks, export backup, reminder state.
+- Pages call use-cases, not `repo.upsertDay`.
+- `DbProvider` remains: it only opens sql.js and injects the composition root.
+- No schema change. No new product features in this task.
 
 ---
 
