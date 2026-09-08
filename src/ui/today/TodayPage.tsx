@@ -109,7 +109,11 @@ export function TodayPage() {
         onChange={onIntercourse}
       />
       <h2 className="section-label">Symptoms</h2>
-      <SymptomChips value={day?.symptoms ?? []} onChange={onSymptoms} />
+      <SymptomChips
+        value={day?.symptoms ?? []}
+        onChange={onSymptoms}
+        visibleSymptomIds={repo.getMeta().visibleSymptomIds}
+      />
       <h2 className="section-label">Tags</h2>
       <TagField
         selected={day?.tags ?? []}
