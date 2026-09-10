@@ -3,7 +3,7 @@ import { parseIsoDate } from '../../src/domain/dates';
 import type { DayLog } from '../../src/domain/types';
 import { openMemoryDb } from '../../src/storage/sqlite';
 import type { CycleRepo } from '../../src/storage/repo';
-import { applyOnboarding } from '../../src/ui/onboarding/applyOnboarding';
+import { applyOnboarding } from '../../src/app/applyOnboarding';
 
 function day(overrides: Partial<DayLog> & Pick<DayLog, 'date'>): DayLog {
   return {

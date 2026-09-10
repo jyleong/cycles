@@ -1,7 +1,5 @@
-import type { DayLog, Flow, IsoDate, CustomTag } from '../../domain/types';
-import type { CycleRepo } from '../../storage/repo';
-
-
+import type { CustomTag, DayLog, Flow, IsoDate } from '../domain/types';
+import type { CycleRepo } from '../storage/repo';
 
 export type IntercourseUpdate = Pick<
   DayLog,
@@ -166,4 +164,3 @@ export function ensureCustomTag(repo: CycleRepo, label: string): CustomTag {
   repo.upsertTag(tag);
   return tag;
 }
-

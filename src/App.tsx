@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { readLastPath, writeLastPath } from './pwa/lastPath';
 import { AppShell } from './ui/AppShell';
-import { useDb } from './ui/DbProvider';
+import { useApp } from './ui/DbProvider';
 import { OnboardingPage } from './ui/onboarding/OnboardingPage';
 import { CalendarPage } from './ui/calendar/CalendarPage';
 import { InsightsPage } from './ui/insights/InsightsPage';
@@ -11,7 +11,7 @@ import { SettingsPage } from './ui/settings/SettingsPage';
 import { TodayPage } from './ui/today/TodayPage';
 
 function RootRedirect() {
-  const onboarded = useDb().getMeta().lastPeriodOnboarding != null;
+  const onboarded = useApp().isOnboarded();
   return <Navigate to={onboarded ? readLastPath() : '/onboarding'} replace />;
 }
 

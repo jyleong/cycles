@@ -5,60 +5,31 @@ import {
   PAIN_IDS,
   PAIN_LABELS,
 } from '../../domain/catalog';
-import { daysToCsv } from '../../export/csv';
-import { parseBackup, serializeBackup, type BackupFile } from '../../export/json';
+import { parseBackup, type BackupFile } from '../../export/json';
 import { DisclaimerBanner } from '../DisclaimerBanner';
-import { useDb } from '../DbProvider';
-import { notifyRemindersChanged } from '../reminders/remindersVersion';
+import { useApp } from '../DbProvider';
 import { isSymptomVisible } from '../today/isSymptomVisible';
 
 const RESTORE_CONFIRM =
   'This replaces all local cycle data with the backup. This cannot be undone. Continue?';
 
-const CATALOG_SYMPTOM_IDS: string[] = [...PAIN_IDS, ...MOOD_IDS];
-
-function nextVisibleSymptomIds(
-  current: string[] | null,
-  id: string,
-  show: boolean,
-): string[] | null {
-  const base = current ?? [...CATALOG_SYMPTOM_IDS];
-  const next = show
-    ? base.includes(id)
-      ? base
-      : [...base, id]
-    : base.filter((x) => x !== id);
-  if (
-    next.length === CATALOG_SYMPTOM_IDS.length &&
-    CATALOG_SYMPTOM_IDS.every((cid) => next.includes(cid))
-  ) {
-    return null;
-  }
-  return next;
-}
-
 export function SettingsPage() {
-  const repo = useDb();
+  const app = useApp();
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [, setEpoch] = useState(0);
-  const meta = repo.getMeta();
-  const visibleSymptomIds = meta.visibleSymptomIds;
+  const settings = app.getSettingsView();
+  const visibleSymptomIds = settings.visibleSymptomIds;
 
   function setPeriodReminder(on: boolean) {
-    repo.setMeta({ notificationPeriodReminder: on });
+    app.setPeriodReminder(on);
     setEpoch((n) => n + 1);
-    notifyRemindersChanged();
-    if (on && typeof Notification !== 'undefined') {
-      void Notification.requestPermission();
-    }
   }
 
   function setDailyLogReminder(on: boolean) {
-    repo.setMeta({ notificationDailyLog: on });
+    app.setDailyLogReminder(on);
     setEpoch((n) => n + 1);
-    notifyRemindersChanged();
   }
 
   function downloadBlob(blob: Blob, filename: string) {
@@ -73,12 +44,14 @@ export function SettingsPage() {
   }
 
   function onDownload() {
-    const json = serializeBackup(repo.exportAll());
-    downloadBlob(new Blob([json], { type: 'application/json' }), 'cycle-tracker-backup.json');
+    downloadBlob(
+      new Blob([app.exportJson()], { type: 'application/json' }),
+      'cycle-tracker-backup.json',
+    );
   }
 
   function onDownloadCsv() {
-    const csv = daysToCsv(repo.exportAll().days);
+    const csv = app.exportCsv();
     downloadBlob(new Blob([csv], { type: 'text/csv' }), 'cycle-tracker-days.csv');
   }
 
@@ -96,15 +69,13 @@ export function SettingsPage() {
       return;
     }
     if (!window.confirm(RESTORE_CONFIRM)) return;
-    repo.replaceAll({ meta: backup.meta, days: backup.days, tags: backup.tags });
+    app.restoreBackup(backup);
     setEpoch((n) => n + 1);
     setStatus('Backup restored.');
   }
 
   function setSymptomShown(id: string, show: boolean) {
-    repo.setMeta({
-      visibleSymptomIds: nextVisibleSymptomIds(visibleSymptomIds, id, show),
-    });
+    app.setSymptomShown(id, show);
     setEpoch((n) => n + 1);
   }
 
@@ -187,7 +158,7 @@ export function SettingsPage() {
               <input
                 id="reminder-period"
                 type="checkbox"
-                checked={meta.notificationPeriodReminder}
+                checked={settings.notificationPeriodReminder}
                 onChange={(e) => setPeriodReminder(e.target.checked)}
               />
             </label>
@@ -198,7 +169,7 @@ export function SettingsPage() {
               <input
                 id="reminder-daily"
                 type="checkbox"
-                checked={meta.notificationDailyLog}
+                checked={settings.notificationDailyLog}
                 onChange={(e) => setDailyLogReminder(e.target.checked)}
               />
             </label>

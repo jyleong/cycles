@@ -1,16 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { isValidIsoDate, parseIsoDate } from '../../domain/dates';
-import { useDb } from '../DbProvider';
-import { applyOnboarding } from './applyOnboarding';
+import { useApp } from '../DbProvider';
 
 export function OnboardingPage() {
-  const repo = useDb();
-  const meta = repo.getMeta();
+  const app = useApp();
+  const defaults = app.getOnboardingDefaults();
   const navigate = useNavigate();
   const [lastPeriod, setLastPeriod] = useState('');
-  const [cycleLength, setCycleLength] = useState(String(meta.typicalCycleLength));
-  const [periodLength, setPeriodLength] = useState(String(meta.typicalPeriodLength));
+  const [cycleLength, setCycleLength] = useState(String(defaults.typicalCycleLength));
+  const [periodLength, setPeriodLength] = useState(String(defaults.typicalPeriodLength));
   const [error, setError] = useState<string | null>(null);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -37,7 +36,7 @@ export function OnboardingPage() {
       setError('Typical period length must be 1–15 days.');
       return;
     }
-    applyOnboarding(repo, {
+    app.applyOnboarding({
       lastPeriodOnboarding: parseIsoDate(lastPeriod),
       typicalCycleLength,
       typicalPeriodLength,

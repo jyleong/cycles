@@ -11,7 +11,7 @@ import {
   logNote,
   logSymptoms,
   logTags,
-} from '../../src/ui/today/logUpdates';
+} from '../../src/app/logUpdates';
 
 function day(overrides: Partial<DayLog> & Pick<DayLog, 'date'>): DayLog {
   return {

@@ -1,25 +1,27 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createCycleApp, type CycleApp } from '../app/createCycleApp';
 import { openAppDb } from '../storage/openAppDb';
-import type { CycleRepo } from '../storage/repo';
 
-const DbContext = createContext<CycleRepo | null>(null);
+const AppContext = createContext<CycleApp | null>(null);
 
-let opening: Promise<CycleRepo> | null = null;
+let opening: Promise<CycleApp> | null = null;
 
-function openOnce(): Promise<CycleRepo> {
-  if (!opening) opening = openAppDb();
+function openOnce(): Promise<CycleApp> {
+  if (!opening) {
+    opening = openAppDb().then((repo) => createCycleApp(repo));
+  }
   return opening;
 }
 
 export function DbProvider({ children }: { children: ReactNode }) {
-  const [repo, setRepo] = useState<CycleRepo | null>(null);
+  const [app, setApp] = useState<CycleApp | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     openOnce()
       .then((next) => {
-        if (!cancelled) setRepo(next);
+        if (!cancelled) setApp(next);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -39,7 +41,7 @@ export function DbProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!repo) {
+  if (!app) {
     return (
       <main className="page">
         <p>Loading…</p>
@@ -47,13 +49,13 @@ export function DbProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  return <DbContext.Provider value={repo}>{children}</DbContext.Provider>;
+  return <AppContext.Provider value={app}>{children}</AppContext.Provider>;
 }
 
-export function useDb(): CycleRepo {
-  const repo = useContext(DbContext);
-  if (!repo) {
-    throw new Error('useDb must be used within DbProvider');
+export function useApp(): CycleApp {
+  const app = useContext(AppContext);
+  if (!app) {
+    throw new Error('useApp must be used within DbProvider');
   }
-  return repo;
+  return app;
 }

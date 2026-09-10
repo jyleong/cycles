@@ -2,20 +2,12 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { addDays, todayLocal } from '../../domain/dates';
 import type { DayLog, Flow } from '../../domain/types';
-import { useDb } from '../DbProvider';
-import { cycleDayNumber, lastPeriodStart } from './cycleDay';
+import { useApp } from '../DbProvider';
 import { FlowPicker } from './FlowPicker';
 import {
   IntercourseFields,
   type IntercourseValue,
 } from './IntercourseFields';
-import { logFlow,
-  logIntercourse,
-  logMucus,
-  logNote, ensureCustomTag,
-  logTags, logSymptoms }
-  from './logUpdates';
-
 import { MucusPicker } from './MucusPicker';
 import { selectedDateFromQuery } from './selectedDate';
 import { SymptomChips } from './SymptomChips';
@@ -24,16 +16,12 @@ import { TagField } from './TagField';
 const NOTE_DEBOUNCE_MS = 300;
 
 export function TodayPage() {
-  const repo = useDb();
+  const app = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const [, setEpoch] = useState(0);
   const today = todayLocal();
   const selected = selectedDateFromQuery(searchParams.get('date'), today);
-  const day = repo.getDay(selected);
-  const cycleDay = cycleDayNumber(
-    lastPeriodStart(repo.listFlowByDate(), repo.getMeta().lastPeriodOnboarding),
-    selected,
-  );
+  const { day, cycleDay, visibleSymptomIds, tags } = app.getTodayView(selected);
   const [noteDraft, setNoteDraft] = useState(day?.note ?? '');
 
   useEffect(() => {
@@ -43,11 +31,11 @@ export function TodayPage() {
   useEffect(() => {
     if (noteDraft === (day?.note ?? '')) return;
     const handle = window.setTimeout(() => {
-      logNote(repo, selected, noteDraft);
+      app.logNote(selected, noteDraft);
       setEpoch((n) => n + 1);
     }, NOTE_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
-  }, [noteDraft, day?.note, repo, selected]);
+  }, [noteDraft, day?.note, app, selected]);
 
   function go(delta: number) {
     const next = addDays(selected, delta);
@@ -59,27 +47,27 @@ export function TodayPage() {
   }
 
   function onFlow(flow: Flow | null) {
-    logFlow(repo, selected, flow);
+    app.logFlow(selected, flow);
     setEpoch((n) => n + 1);
   }
 
   function onMucus(mucus: DayLog['mucus']) {
-    logMucus(repo, selected, mucus);
+    app.logMucus(selected, mucus);
     setEpoch((n) => n + 1);
   }
 
   function onIntercourse(next: IntercourseValue) {
-    logIntercourse(repo, selected, next);
+    app.logIntercourse(selected, next);
     setEpoch((n) => n + 1);
   }
 
   function onSymptoms(symptoms: DayLog['symptoms']) {
-    logSymptoms(repo, selected, symptoms);
+    app.logSymptoms(selected, symptoms);
     setEpoch((n) => n + 1);
   }
 
   function onTags(tags: string[]) {
-    logTags(repo, selected, tags);
+    app.logTags(selected, tags);
     setEpoch((n) => n + 1);
   }
 
@@ -113,14 +101,14 @@ export function TodayPage() {
       <SymptomChips
         value={day?.symptoms ?? []}
         onChange={onSymptoms}
-        visibleSymptomIds={repo.getMeta().visibleSymptomIds}
+        visibleSymptomIds={visibleSymptomIds}
       />
       <h2 className="section-label">Tags</h2>
       <TagField
         selected={day?.tags ?? []}
-        catalog={repo.listTags()}
+        catalog={tags}
         onChange={onTags}
-        onEnsureTag={(label) => ensureCustomTag(repo, label)}
+        onEnsureTag={(label) => app.ensureCustomTag(label)}
       />
       <h2 className="section-label">
         <label htmlFor="day-note">Note</label>

@@ -1,14 +1,5 @@
-import {
-  averages,
-  buildCycles,
-  buildInsights,
-  inferPeriods,
-  predict,
-  todayLocal,
-} from '../../domain';
 import { DisclaimerBanner } from '../DisclaimerBanner';
-import { useDb } from '../DbProvider';
-import { lastPeriodStart } from '../today/cycleDay';
+import { useApp } from '../DbProvider';
 
 function formatAverage(n: number | null): string {
   if (n == null) return '—';
@@ -16,35 +7,7 @@ function formatAverage(n: number | null): string {
 }
 
 export function InsightsPage() {
-  const repo = useDb();
-  const today = todayLocal();
-  const meta = repo.getMeta();
-  const flowByDate = repo.listFlowByDate();
-  const cycles = buildCycles(inferPeriods(flowByDate));
-  const avg = averages(cycles);
-  const currentCycleStart = lastPeriodStart(flowByDate, meta.lastPeriodOnboarding);
-  const prediction =
-    currentCycleStart == null
-      ? null
-      : predict({
-          lastPeriodStart: currentCycleStart,
-          averages: avg,
-          defaults: {
-            typicalCycleLength: meta.typicalCycleLength,
-            typicalPeriodLength: meta.typicalPeriodLength,
-          },
-        });
-  const currentCycleLength = prediction?.cycleLengthUsed ?? null;
-  const days = repo.exportAll().days;
-  const insights = buildInsights({
-    today,
-    cycles,
-    averages: avg,
-    prediction,
-    days,
-    currentCycleStart,
-    currentCycleLength,
-  });
+  const insights = useApp().getInsights();
 
   const fertileOverlapLabel = insights.intercourseInEstimatedFertileWindow
     ? 'Yes'
