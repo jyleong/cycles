@@ -7,19 +7,50 @@ This is **not a medical device** and **not birth control**. Estimates can be wro
 **Spec:** [cycle-tracker-requirements-v1.md](cycle-tracker-requirements-v1.md)  
 **Plan:** [docs/superpowers/plans/2026-09-07-cycle-tracker.md](docs/superpowers/plans/2026-09-07-cycle-tracker.md)
 
-## What works today (Phase 0)
+## What works today
 
 - Onboarding: last period start, typical cycle length (default 28), typical period length (default 5)
-- Today: log spotting / light / medium / heavy / super heavy for any date
-- Calendar: logged bleed (solid), spotting (dot), predicted next period (outline)
-- Cycle math: infer periods from flow, last-6-cycle averages, next-period prediction
+- Today: flow, cervical mucus, intercourse, symptoms/mood, tags, notes
+- Calendar: logged bleed, spotting, predicted period, estimated fertile window, mucus / intercourse / other-data marks
+- Insights: averages, last 6 cycle lengths, cycle day, days-until, egg-white and intercourse this cycle
 - JSON backup and restore (Settings)
-- Installable PWA; app shell cached after first load
-- All health data stays in the browser (SQLite via sql.js, persisted to IndexedDB)
+- Installable PWA; data stays in the browser (sql.js → IndexedDB)
 
-## Not in Phase 0 (next: Phase 1)
+Still planned: CSV/PDF export, reminder banners, Settings polish. See the plan.
 
-Cervical mucus, intercourse, symptoms/mood/tags/notes, fertile-window marks on the calendar, Insights, CSV/PDF export, and period-reminder banners. See the plan, Tasks 17–28.
+## Estimated fertile window
+
+This is a **calendar estimate**, not observed ovulation. Mucus, BBT, and intercourse logs do **not** change it. The UI must never treat a day as certain ovulation or as birth control.
+
+**Inputs**
+
+1. **Cycle start** = last inferred period start (first Light-or-heavier day of the latest bleed). Spotting does not start a period.
+2. **Cycle length** `L`:
+   - If there are at least **2 complete** cycles, `L = round(mean of up to the last 6 complete cycle lengths)`.
+   - Otherwise `L` is the onboarding typical length (default **28**).
+
+**Formula** (civil dates, local `YYYY-MM-DD`, no timezone shift)
+
+```
+ovulationEstimate = cycleStart + (L - 14) days
+windowStart       = ovulationEstimate - 5 days
+windowEnd         = ovulationEstimate + 1 day   (inclusive)
+```
+
+That is a luteal-length assumption: ovulation is placed **14 days before the next expected period**, which is the same as “`L - 14` days after cycle start” as a **day offset**, not a 1-based cycle-day number.
+
+**28-day example.** Cycle starts 1 January, `L = 28`:
+
+| | Date |
+|--|--|
+| Ovulation estimate | 15 January (`1 + 14`) |
+| Fertile window | **10–16 January** inclusive (7 days) |
+
+If we had treated “cycle day 14” as 1-based, ovulation would land on 14 January. The app does **not** do that. Code: `src/domain/fertileWindow.ts`.
+
+**Where it is painted.** The calendar applies this window to the **current** cycle (from last period start) and the **next** cycle (from the predicted next period start), using the same `L`. If a day is already a logged Light+ period day, the period mark wins over the fertile band.
+
+**Insights** uses the same window for “intercourse overlapped the estimated fertile window this cycle.” Egg-white mucus is listed for review only; it is not fed back into the dates.
 
 ## Requirements
 

@@ -1275,42 +1275,10 @@ git add src/export/csv.ts tests/export/csv.test.ts src/ui/settings/SettingsPage.
 git commit -m "feat: csv export of day logs"
 ```
 
----
-
-### Task 24: PDF export (offline, intercourse opt-out)
-
-**Files:**
-- Create: `src/export/pdf.ts`
-- Modify: SettingsPage (toggle + download)
-
-**Interfaces:**
-
-```ts
-export async function buildPdf(args: {
-  insights: CycleInsights;
-  cycles: Cycle[];
-  recentDays: DayLog[]; // last 31 days relative to today
-  omitIntercourse: boolean;
-  disclaimer: string;
-}): Promise<Uint8Array>;
-```
-
-Content: title, export date, disclaimer, averages, last 6 cycle lengths, current cycle day, estimated fertile window dates, then a compact table of recent days (date, flow, mucus, intercourse unless omitted, symptoms, note). Use pdf-lib. Generate **on device**.
-
-Settings: checkbox bound to `meta.omitIntercourseFromPdf`. Button “Download PDF”.
-
-- [ ] **Step 1: Implement `buildPdf`; unit-test that when `omitIntercourse` is true, the words “intercourse” values are not in extracted text (pdf-lib page getText is limited — assert the data rows passed into the table builder instead, by extracting a pure `buildPdfModel` function that returns row strings, and test that)
-- [ ] **Step 2: Wire Settings; open PDF locally and confirm one document with disclaimer**
-- [ ] **Step 3: Commit**
-
-```bash
-git add src/export/pdf.ts src/ui/settings/SettingsPage.tsx tests/export/pdfModel.test.ts
-git commit -m "feat: printable pdf summary with intercourse opt-out"
-```
 
 ---
 
-### Task 25: Period reminder UX (in-app first, Notifications if allowed)
+### Task 24: Period reminder UX (in-app first, Notifications if allowed)
 
 **Files:**
 - Create: `src/ui/reminders/UpcomingBanner.tsx`
@@ -1335,7 +1303,7 @@ git commit -m "feat: estimated period reminder banner with iOS fallback copy"
 
 ---
 
-### Task 25a: Extract application use-cases (after 25, before 26)
+### Task 24a: Extract application use-cases (after 25, before 26)
 
 **Why now, not earlier:** Today/Calendar/Insights/export/reminders exist, so the orchestration is visible. Pages currently call `useDb()` and `log*` helpers directly. Domain (`src/domain`) and `CycleRepo` stay as they are.
 
@@ -1349,7 +1317,7 @@ git commit -m "feat: estimated period reminder banner with iOS fallback copy"
 
 ---
 
-### Task 26: Settings completeness + about
+### Task 25: Settings completeness + about
 
 **Files:**
 - Modify: `src/ui/settings/SettingsPage.tsx`
@@ -1377,23 +1345,7 @@ git commit -m "feat: complete settings export reminders and disclaimer"
 
 ---
 
-### Task 27: Accessibility and “not color alone” pass
-
-**Files:**
-- Modify: pickers, DayCell, Nav
-
-- [ ] **Step 1: Every control has a visible `<label>` or `aria-label`. Period vs predicted vs fertile vs mucus vs intercourse vs other-data use shape/icon + legend, not color only. Contrast against the clinical background.**
-- [ ] **Step 2: Keyboard: chips are buttons. VoiceOver-ish check in Safari if available.**
-- [ ] **Step 3: Commit**
-
-```bash
-git add src/ui
-git commit -m "fix: labels contrast and non-color calendar marks"
-```
-
----
-
-### Task 28: v1 verification
+### Task 26: v1 verification
 
 - [ ] **Step 1: Run `npm test` and `npm run build`**
 
