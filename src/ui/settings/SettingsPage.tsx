@@ -9,6 +9,7 @@ import { daysToCsv } from '../../export/csv';
 import { parseBackup, serializeBackup, type BackupFile } from '../../export/json';
 import { DisclaimerBanner } from '../DisclaimerBanner';
 import { useDb } from '../DbProvider';
+import { notifyRemindersChanged } from '../reminders/remindersVersion';
 import { isSymptomVisible } from '../today/isSymptomVisible';
 
 const RESTORE_CONFIRM =
@@ -42,7 +43,23 @@ export function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [, setEpoch] = useState(0);
-  const visibleSymptomIds = repo.getMeta().visibleSymptomIds;
+  const meta = repo.getMeta();
+  const visibleSymptomIds = meta.visibleSymptomIds;
+
+  function setPeriodReminder(on: boolean) {
+    repo.setMeta({ notificationPeriodReminder: on });
+    setEpoch((n) => n + 1);
+    notifyRemindersChanged();
+    if (on && typeof Notification !== 'undefined') {
+      void Notification.requestPermission();
+    }
+  }
+
+  function setDailyLogReminder(on: boolean) {
+    repo.setMeta({ notificationDailyLog: on });
+    setEpoch((n) => n + 1);
+    notifyRemindersChanged();
+  }
 
   function downloadBlob(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
@@ -161,11 +178,35 @@ export function SettingsPage() {
       </div>
       {error ? <p role="alert">{error}</p> : null}
       {status ? <p role="status">{status}</p> : null}
-      <section className="settings-note">
+      <section className="settings-reminders">
         <h2>Reminders</h2>
-        <p>
-          On iPhone, Home Screen apps have limited notifications. Reminders may
-          only appear in-app.
+        <ul className="settings-toggle-list">
+          <li>
+            <label className="settings-toggle" htmlFor="reminder-period">
+              <span>Period start reminder</span>
+              <input
+                id="reminder-period"
+                type="checkbox"
+                checked={meta.notificationPeriodReminder}
+                onChange={(e) => setPeriodReminder(e.target.checked)}
+              />
+            </label>
+          </li>
+          <li>
+            <label className="settings-toggle" htmlFor="reminder-daily">
+              <span>Daily log reminder</span>
+              <input
+                id="reminder-daily"
+                type="checkbox"
+                checked={meta.notificationDailyLog}
+                onChange={(e) => setDailyLogReminder(e.target.checked)}
+              />
+            </label>
+          </li>
+        </ul>
+        <p className="settings-reminders__hint">
+          On iPhone, Home Screen apps have limited notifications. This banner
+          still appears in the app.
         </p>
       </section>
     </div>
