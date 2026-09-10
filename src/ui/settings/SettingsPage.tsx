@@ -5,6 +5,7 @@ import {
   PAIN_IDS,
   PAIN_LABELS,
 } from '../../domain/catalog';
+import { daysToCsv } from '../../export/csv';
 import { parseBackup, serializeBackup, type BackupFile } from '../../export/json';
 import { DisclaimerBanner } from '../DisclaimerBanner';
 import { useDb } from '../DbProvider';
@@ -43,17 +44,25 @@ export function SettingsPage() {
   const [, setEpoch] = useState(0);
   const visibleSymptomIds = repo.getMeta().visibleSymptomIds;
 
-  function onDownload() {
-    const json = serializeBackup(repo.exportAll());
-    const blob = new Blob([json], { type: 'application/json' });
+  function downloadBlob(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'cycle-tracker-backup.json';
+    anchor.download = filename;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
+  }
+
+  function onDownload() {
+    const json = serializeBackup(repo.exportAll());
+    downloadBlob(new Blob([json], { type: 'application/json' }), 'cycle-tracker-backup.json');
+  }
+
+  function onDownloadCsv() {
+    const csv = daysToCsv(repo.exportAll().days);
+    downloadBlob(new Blob([csv], { type: 'text/csv' }), 'cycle-tracker-days.csv');
   }
 
   async function onRestoreFile(event: ChangeEvent<HTMLInputElement>) {
@@ -135,6 +144,9 @@ export function SettingsPage() {
       <div className="settings-actions">
         <button type="button" onClick={onDownload}>
           Download backup (JSON)
+        </button>
+        <button type="button" onClick={onDownloadCsv}>
+          Download CSV
         </button>
         <button type="button" onClick={() => fileRef.current?.click()}>
           Restore backup
