@@ -5,13 +5,13 @@ import { DayCell } from './DayCell';
 import { WEEKDAY_LABELS, type MonthCell } from './monthGrid';
 
 const WEEKDAY_NAMES = [
+  'Sunday',
   'Monday',
   'Tuesday',
   'Wednesday',
   'Thursday',
   'Friday',
   'Saturday',
-  'Sunday',
 ] as const;
 
 export function MonthGrid({

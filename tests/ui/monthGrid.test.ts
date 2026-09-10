@@ -4,7 +4,7 @@ import {
   WEEKDAY_LABELS,
   addCalendarMonths,
   formatMonthTitle,
-  mondayFirstGrid,
+  monthGrid,
   yearMonthFromDate,
 } from '../../src/ui/calendar/monthGrid';
 
@@ -45,39 +45,38 @@ describe('formatMonthTitle', () => {
   });
 });
 
-describe('mondayFirstGrid', () => {
-  it('uses Monday-first weekday labels', () => {
+describe('monthGrid', () => {
+  it('uses Sunday-first weekday labels', () => {
     expect([...WEEKDAY_LABELS]).toEqual([
+      'Sun',
       'Mon',
       'Tue',
       'Wed',
       'Thu',
       'Fri',
       'Sat',
-      'Sun',
     ]);
   });
 
-  it('pads January 2026 from Monday 29 Dec 2025', () => {
-    const cells = mondayFirstGrid({ year: 2026, month: 1 });
+  it('pads January 2026 from Sunday 28 Dec 2025', () => {
+    const cells = monthGrid({ year: 2026, month: 1 });
     expect(cells).toHaveLength(42);
-    expect(cells[0]).toEqual({ date: '2025-12-29', inMonth: false });
-    expect(cells[3]).toEqual({ date: '2026-01-01', inMonth: true });
-    expect(cells[33]).toEqual({ date: '2026-01-31', inMonth: true });
-    expect(cells[34]).toEqual({ date: '2026-02-01', inMonth: false });
-    expect(cells[41]?.date).toBe('2026-02-08');
+    expect(cells[0]).toEqual({ date: '2025-12-28', inMonth: false });
+    expect(cells[4]).toEqual({ date: '2026-01-01', inMonth: true });
+    expect(cells[34]).toEqual({ date: '2026-01-31', inMonth: true });
+    expect(cells[35]).toEqual({ date: '2026-02-01', inMonth: false });
+    expect(cells[41]?.date).toBe('2026-02-07');
     expect(cells.filter((c) => c.inMonth)).toHaveLength(31);
   });
 
-  it('pads February 2026 (Sunday start) with six leading days', () => {
-    const cells = mondayFirstGrid({ year: 2026, month: 2 });
-    expect(cells[0]?.date).toBe('2026-01-26');
-    expect(cells[6]).toEqual({ date: '2026-02-01', inMonth: true });
+  it('February 2026 starts on Sunday — no leading pad', () => {
+    const cells = monthGrid({ year: 2026, month: 2 });
+    expect(cells[0]).toEqual({ date: '2026-02-01', inMonth: true });
     expect(cells.filter((c) => c.inMonth)).toHaveLength(28);
   });
 
   it('keeps civil dates consecutive across US DST spring-forward', () => {
-    const cells = mondayFirstGrid({ year: 2026, month: 3 });
+    const cells = monthGrid({ year: 2026, month: 3 });
     const dates = cells.map((c) => c.date);
     expect(dates).toContain('2026-03-07');
     expect(dates).toContain('2026-03-08');

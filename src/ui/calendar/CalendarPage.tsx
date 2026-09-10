@@ -12,7 +12,7 @@ import { MonthGrid } from './MonthGrid';
 import {
   addCalendarMonths,
   formatMonthTitle,
-  mondayFirstGrid,
+  monthGrid,
   yearMonthFromDate,
 } from './monthGrid';
 
@@ -22,7 +22,7 @@ export function CalendarPage() {
   const [month, setMonth] = useState(() => yearMonthFromDate(today));
   const meta = repo.getMeta();
   const flowByDate = repo.listFlowByDate();
-  const cells = mondayFirstGrid(month);
+  const cells = monthGrid(month);
   const first = cells[0];
   const last = cells[cells.length - 1];
   const daysInView =
