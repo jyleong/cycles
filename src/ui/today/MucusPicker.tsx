@@ -16,9 +16,11 @@ const MUCUS_CHIPS: Array<{ value: MucusValue; label: string }> = [
 
 export function MucusPicker({
   value,
+  disabled,
   onChange,
 }: {
   value: DayLog['mucus'];
+  disabled: boolean;
   onChange: (mucus: DayLog['mucus']) => void;
 }) {
   return (
@@ -32,6 +34,7 @@ export function MucusPicker({
             aria-pressed={value === chip.value}
             data-mucus={chip.value}
             onClick={() => onChange(chip.value)}
+            disabled={disabled}
           >
             {chip.label}
           </button>
@@ -41,6 +44,7 @@ export function MucusPicker({
           className={CHIP}
           data-mucus="clear"
           onClick={() => onChange(null)}
+          disabled={disabled}
         >
           Clear
         </button>

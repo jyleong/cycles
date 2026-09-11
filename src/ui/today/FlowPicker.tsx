@@ -14,9 +14,11 @@ const FLOW_CHIPS: Array<{ value: Flow; label: string }> = [
 
 export function FlowPicker({
   value,
+  disabled,
   onChange,
 }: {
   value: Flow | null;
+  disabled: boolean;
   onChange: (flow: Flow | null) => void;
 }) {
   return (
@@ -29,6 +31,7 @@ export function FlowPicker({
           aria-pressed={value === chip.value}
           data-flow={chip.value}
           onClick={() => onChange(chip.value)}
+          disabled={disabled}
         >
           {chip.label}
         </button>

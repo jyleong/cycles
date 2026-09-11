@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { addDays, todayLocal } from '../../domain/dates';
+import { addDays, todayLocal, diffDays } from '../../domain/dates';
 import type { DayLog, Flow } from '../../domain/types';
 import { useApp } from '../DbProvider';
 import { FlowPicker } from './FlowPicker';
@@ -44,6 +44,10 @@ export function TodayPage() {
     } else {
       setSearchParams({ date: next }, { replace: true });
     }
+  }
+
+  function IsFuture() {
+    return diffDays(today, selected) > 0;
   }
 
   function onFlow(flow: Flow | null) {
@@ -100,20 +104,22 @@ export function TodayPage() {
         </p>
       ) : null}
       <h2 className="mt-5 mb-2 text-sm font-semibold first-of-type:mt-0">Flow</h2>
-      <FlowPicker value={day?.flow ?? null} onChange={onFlow} />
+      <FlowPicker value={day?.flow ?? null} disabled={IsFuture()} onChange={onFlow} />
       <h2 className="mt-5 mb-2 text-sm font-semibold">Cervical mucus</h2>
-      <MucusPicker value={day?.mucus ?? null} onChange={onMucus} />
+      <MucusPicker value={day?.mucus ?? null} disabled={IsFuture()} onChange={onMucus} />
       <h2 className="mt-5 mb-2 text-sm font-semibold">Intercourse</h2>
       <IntercourseFields
         value={{
           intercourse: day?.intercourse ?? null,
           intercourseProtection: day?.intercourseProtection ?? null,
         }}
+        disabled={IsFuture()} 
         onChange={onIntercourse}
       />
       <h2 className="mt-5 mb-2 text-sm font-semibold">Symptoms</h2>
       <SymptomChips
         value={day?.symptoms ?? []}
+        disabled={IsFuture()} 
         onChange={onSymptoms}
         visibleSymptomIds={visibleSymptomIds}
       />

@@ -47,10 +47,12 @@ function toggleMood(
 
 export function SymptomChips({
   value,
+  disabled,
   onChange,
   visibleSymptomIds = null,
 }: {
   value: DayLog['symptoms'];
+  disabled: boolean,
   onChange: (next: DayLog['symptoms']) => void;
   /** null / missing = all catalog chips visible. */
   visibleSymptomIds?: string[] | null;
@@ -61,7 +63,6 @@ export function SymptomChips({
   const moodIds = MOOD_IDS.filter((id) =>
     isSymptomVisible(id, visibleSymptomIds),
   );
-
   return (
     <div>
       {painIds.length > 0 ? (
@@ -78,6 +79,7 @@ export function SymptomChips({
                   className={CHIP}
                   aria-pressed={pressed}
                   data-pain={id}
+                  disabled={disabled}
                   onClick={() =>
                     onChange(
                       upsertPain(
@@ -118,6 +120,7 @@ export function SymptomChips({
                       aria-pressed={intensity === opt}
                       data-pain-intensity={id}
                       data-intensity={opt}
+                      disabled={disabled}
                       onClick={() => onChange(upsertPain(value, id, opt))}
                     >
                       {opt.charAt(0).toUpperCase() + opt.slice(1)}

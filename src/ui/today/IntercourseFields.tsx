@@ -26,9 +26,11 @@ export type IntercourseValue = {
 
 export function IntercourseFields({
   value,
+  disabled,
   onChange,
 }: {
   value: IntercourseValue;
+  disabled: boolean;
   onChange: (next: IntercourseValue) => void;
 }) {
   const logged = value.intercourse != null;
@@ -50,6 +52,7 @@ export function IntercourseFields({
           aria-pressed={logged}
           aria-label={logged ? 'Intercourse yes' : 'Intercourse not logged'}
           data-intercourse={logged ? 'yes' : 'not-logged'}
+          disabled={disabled}
           onClick={toggle}
         >
           Yes
@@ -66,6 +69,7 @@ export function IntercourseFields({
                 className={CHIP}
                 aria-pressed={value.intercourseProtection === chip.value}
                 data-protection={chip.value}
+                disabled={disabled}
                 onClick={() =>
                   onChange({
                     intercourse: value.intercourse,
@@ -86,6 +90,7 @@ export function IntercourseFields({
                 className={CHIP}
                 aria-pressed={value.intercourse === chip.value}
                 data-count={chip.value}
+                disabled={disabled}
                 onClick={() =>
                   onChange({
                     intercourse: chip.value,
