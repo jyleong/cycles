@@ -35,7 +35,7 @@ export function DbProvider({ children }: { children: ReactNode }) {
 
   if (error) {
     return (
-      <main className="page">
+      <main className="min-h-dvh pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
         <p role="alert">{error}</p>
       </main>
     );
@@ -43,7 +43,7 @@ export function DbProvider({ children }: { children: ReactNode }) {
 
   if (!app) {
     return (
-      <main className="page">
+      <main className="min-h-dvh pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
         <p>Loading…</p>
       </main>
     );

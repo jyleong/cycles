@@ -15,8 +15,8 @@ export function AppShell() {
   const lines = app.getReminderLines();
 
   return (
-    <div className="app-shell">
-      <main className="app-shell__main">
+    <div className="flex h-dvh flex-col bg-bg">
+      <main className="min-h-0 flex-1 overflow-auto pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-4 pl-[max(1rem,env(safe-area-inset-left))]">
         <UpcomingBanner lines={lines} />
         <Outlet />
       </main>
