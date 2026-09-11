@@ -73,17 +73,31 @@ export function TodayPage() {
 
   return (
     <div>
-      <div className="date-nav">
-        <button type="button" aria-label="Previous day" onClick={() => go(-1)}>
+      <div className="mb-2 flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Previous day"
+          className="h-tap w-tap min-h-tap min-w-tap flex-none rounded-lg border border-border bg-surface p-0 text-2xl leading-none text-ink"
+          onClick={() => go(-1)}
+        >
           ‹
         </button>
-        <h1>{selected === today ? 'Today' : selected}</h1>
-        <button type="button" aria-label="Next day" onClick={() => go(1)}>
+        <h1 className="m-0 flex-1 text-center">
+          {selected === today ? 'Today' : selected}
+        </h1>
+        <button
+          type="button"
+          aria-label="Next day"
+          className="h-tap w-tap min-h-tap min-w-tap flex-none rounded-lg border border-border bg-surface p-0 text-2xl leading-none text-ink"
+          onClick={() => go(1)}
+        >
           ›
         </button>
       </div>
       {cycleDay != null && cycleDay >= 1 ? (
-        <p className="cycle-day">Cycle day {cycleDay}</p>
+        <p className="mb-5 text-center text-[0.9375rem] text-muted">
+          Cycle day {cycleDay}
+        </p>
       ) : null}
       <h2 className="mt-5 mb-2 text-sm font-semibold first-of-type:mt-0">Flow</h2>
       <FlowPicker value={day?.flow ?? null} onChange={onFlow} />
