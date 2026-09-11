@@ -1,1 +1,17 @@
+@import 'tailwindcss';
 @import './ui/theme.css';
+
+@theme {
+  --color-bg: #f4f1ea;
+  --color-surface: #fffcf7;
+  --color-ink: #1a2322;
+  --color-muted: #5b6563;
+  --color-accent: #0f4c49;
+  --color-accent-soft: #d5e4e2;
+  --color-border: #ddd6cb;
+  --color-period: #5c3333;
+  --color-period-soft: #b08989;
+  --color-fertile: #2f6b66;
+  --spacing-tap: 2.75rem; /* 44px */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
