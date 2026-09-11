@@ -45,23 +45,28 @@ export function OnboardingPage() {
   }
 
   return (
-    <main className="page">
+    <main className="min-h-dvh pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
       <h1>Welcome</h1>
-      <p className="lede">
+      <p className="mb-6 max-w-md text-muted">
         Enter when your last period started and your usual lengths. You can change these later.
       </p>
-      <form className="stack-form" onSubmit={onSubmit}>
-        <label htmlFor="last-period-start">Last period start</label>
+      <form className="flex max-w-md flex-col gap-2" onSubmit={onSubmit}>
+        <label className="mt-2 text-sm font-semibold" htmlFor="last-period-start">
+          Last period start
+        </label>
         <input
           id="last-period-start"
           name="lastPeriodStart"
           type="date"
           required
+          className="min-h-tap w-full rounded-lg border border-border bg-surface px-3 text-ink"
           value={lastPeriod}
           onChange={(event) => setLastPeriod(event.target.value)}
         />
 
-        <label htmlFor="typical-cycle-length">Typical cycle length (days)</label>
+        <label className="mt-2 text-sm font-semibold" htmlFor="typical-cycle-length">
+          Typical cycle length (days)
+        </label>
         <input
           id="typical-cycle-length"
           name="typicalCycleLength"
@@ -70,11 +75,14 @@ export function OnboardingPage() {
           min={15}
           max={60}
           step={1}
+          className="min-h-tap w-full rounded-lg border border-border bg-surface px-3 text-ink"
           value={cycleLength}
           onChange={(event) => setCycleLength(event.target.value)}
         />
 
-        <label htmlFor="typical-period-length">Typical period length (days)</label>
+        <label className="mt-2 text-sm font-semibold" htmlFor="typical-period-length">
+          Typical period length (days)
+        </label>
         <input
           id="typical-period-length"
           name="typicalPeriodLength"
@@ -83,13 +91,19 @@ export function OnboardingPage() {
           min={1}
           max={15}
           step={1}
+          className="min-h-tap w-full rounded-lg border border-border bg-surface px-3 text-ink"
           value={periodLength}
           onChange={(event) => setPeriodLength(event.target.value)}
         />
 
-        {error ? <p role="alert">{error}</p> : null}
+        {error ? <p className="mt-2 text-[#8a2b2b]" role="alert">{error}</p> : null}
 
-        <button type="submit">Continue</button>
+        <button
+          type="submit"
+          className="mt-4 min-h-tap rounded-lg bg-accent px-4 font-semibold text-white"
+        >
+          Continue
+        </button>
       </form>
     </main>
   );
