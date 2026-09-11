@@ -29,9 +29,9 @@
 
 **Phase 1 logging (Tasks 17–19)** is on `feat/phase-1-logging` (not merged). Mucus, intercourse, symptoms/mood/notes/tags + calendar marks.
 
-**Next:** Tasks 20–25 (customize chips, fertile window on calendar, Insights, CSV/PDF, reminder banner). Keep the current pattern: `DbProvider` + `useDb()` + `log*` helpers in `src/ui/`. Do **not** introduce an application/use-case layer yet.
+**Next:** **Task 24b** — Sunday-first calendar (overrides Task 14 Monday-first). Then 24a use-case extract, 25 Settings completeness, 26 v1 verification.
 
-**After Task 25:** extract a use-case / application module (see Task 25a). Then 26 Settings completeness, 27 a11y, 28 device QA.
+Keep `DbProvider` + `useDb()` + `log*` helpers until 24a.
 
 Do not implement v1.1 items (exclude cycle, Clue import, PIN, multi-day paint, BBT, partner sync).
 
@@ -1303,11 +1303,67 @@ git commit -m "feat: estimated period reminder banner with iOS fallback copy"
 
 ---
 
-### Task 24a: Extract application use-cases (after 25, before 26)
+### Task 24b: Sunday-first calendar (next)
+
+Task 14 locked **Monday-first**. Change to **Sunday-first** (US / iPhone default). No Settings toggle — one week start only.
+
+**Code today (all Monday-first):**
+- `src/ui/calendar/monthGrid.ts`: `WEEKDAY_LABELS` Mon–Sun; `mondayFirstGrid`; `mondayOffset` = `(getUTCDay() + 6) % 7` (0 = Monday)
+- `src/ui/calendar/MonthGrid.tsx`: `WEEKDAY_NAMES` Monday–Sunday (must stay aligned with labels)
+- `src/ui/calendar/CalendarPage.tsx`: calls `mondayFirstGrid(month)`
+- `tests/ui/monthGrid.test.ts`: asserts Mon-first labels and Jan 2026 pad from **2025-12-29**
+
+**Files:**
+- Modify: `src/ui/calendar/monthGrid.ts`, `MonthGrid.tsx`, `CalendarPage.tsx`
+- Test: `tests/ui/monthGrid.test.ts`
+
+**Interfaces:**
+- Rename `mondayFirstGrid` → `monthGrid` (or `sundayFirstGrid`). Callers update.
+- `WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']`
+- Pad using UTC `getUTCDay()` as-is (0 = Sunday). Do not use local getters (DST).
+- Still 42 cells. Domain cycle math unchanged.
+
+- [ ] **Step 1: Write failing tests** (replace Monday-first cases)
+
+```ts
+it('uses Sunday-first weekday labels', () => {
+  expect([...WEEKDAY_LABELS]).toEqual([
+    'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
+  ]);
+});
+
+it('pads January 2026 from Sunday 28 Dec 2025', () => {
+  const cells = monthGrid({ year: 2026, month: 1 });
+  expect(cells).toHaveLength(42);
+  expect(cells[0]).toEqual({ date: '2025-12-28', inMonth: false });
+  expect(cells[4]).toEqual({ date: '2026-01-01', inMonth: true }); // Thursday
+  expect(cells.filter((c) => c.inMonth)).toHaveLength(31);
+});
+
+it('February 2026 starts on Sunday — no leading pad', () => {
+  const cells = monthGrid({ year: 2026, month: 2 });
+  expect(cells[0]).toEqual({ date: '2026-02-01', inMonth: true });
+});
+```
+
+Keep the DST consecutive-dates test (Mar 7–9 2026).
+
+- [ ] **Step 2: Run tests — expect FAIL**
+- [ ] **Step 3: Implement Sunday-first grid + labels; update CalendarPage**
+- [ ] **Step 4: Run tests — expect PASS**
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/ui/calendar/monthGrid.ts src/ui/calendar/MonthGrid.tsx src/ui/calendar/CalendarPage.tsx tests/ui/monthGrid.test.ts
+git commit -m "feat: sunday-first calendar week"
+```
+
+---
+
+### Task 24a: Extract application use-cases (after 24b, before 25)
 
 **Why now, not earlier:** Today/Calendar/Insights/export/reminders exist, so the orchestration is visible. Pages currently call `useDb()` and `log*` helpers directly. Domain (`src/domain`) and `CycleRepo` stay as they are.
 
-**Do not do this during Tasks 20–25.**
 
 **Intent:**
 - Add `src/app/` (or similar) with use-cases: log flow/mucus/intercourse/symptoms, get today view, get calendar marks, export backup, reminder state.

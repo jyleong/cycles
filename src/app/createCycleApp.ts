@@ -64,6 +64,8 @@ export type SettingsView = {
   visibleSymptomIds: string[] | null;
   notificationPeriodReminder: boolean;
   notificationDailyLog: boolean;
+  typicalCycleLength: number;
+  typicalPeriodLength: number;
 };
 
 export type CycleApp = {
@@ -95,6 +97,10 @@ export type CycleApp = {
   setPeriodReminder(on: boolean): void;
   setDailyLogReminder(on: boolean): void;
   setSymptomShown(id: string, show: boolean): void;
+  setTypicalLengths(input: {
+    typicalCycleLength: number;
+    typicalPeriodLength: number;
+  }): void;
 
   exportJson(): string;
   exportCsv(): string;
@@ -254,6 +260,8 @@ export function createCycleApp(repo: CycleRepo): CycleApp {
         visibleSymptomIds: meta.visibleSymptomIds,
         notificationPeriodReminder: meta.notificationPeriodReminder,
         notificationDailyLog: meta.notificationDailyLog,
+        typicalCycleLength: meta.typicalCycleLength,
+        typicalPeriodLength: meta.typicalPeriodLength,
       };
     },
 
@@ -278,6 +286,14 @@ export function createCycleApp(repo: CycleRepo): CycleApp {
           show,
         ),
       });
+    },
+
+    setTypicalLengths(input) {
+      repo.setMeta({
+        typicalCycleLength: input.typicalCycleLength,
+        typicalPeriodLength: input.typicalPeriodLength,
+      });
+      notifyRemindersChanged();
     },
 
     exportJson() {

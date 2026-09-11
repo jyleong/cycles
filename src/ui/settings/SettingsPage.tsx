@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   MOOD_IDS,
   MOOD_LABELS,
@@ -6,7 +6,7 @@ import {
   PAIN_LABELS,
 } from '../../domain/catalog';
 import { parseBackup, type BackupFile } from '../../export/json';
-import { DisclaimerBanner } from '../DisclaimerBanner';
+import { DISCLAIMER_COPY, DisclaimerBanner } from '../DisclaimerBanner';
 import { useApp } from '../DbProvider';
 import { isSymptomVisible } from '../today/isSymptomVisible';
 
@@ -18,9 +18,16 @@ export function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [lengthError, setLengthError] = useState<string | null>(null);
   const [, setEpoch] = useState(0);
   const settings = app.getSettingsView();
   const visibleSymptomIds = settings.visibleSymptomIds;
+  const [cycleLength, setCycleLength] = useState(
+    String(settings.typicalCycleLength),
+  );
+  const [periodLength, setPeriodLength] = useState(
+    String(settings.typicalPeriodLength),
+  );
 
   function setPeriodReminder(on: boolean) {
     app.setPeriodReminder(on);
@@ -70,6 +77,9 @@ export function SettingsPage() {
     }
     if (!window.confirm(RESTORE_CONFIRM)) return;
     app.restoreBackup(backup);
+    const next = app.getSettingsView();
+    setCycleLength(String(next.typicalCycleLength));
+    setPeriodLength(String(next.typicalPeriodLength));
     setEpoch((n) => n + 1);
     setStatus('Backup restored.');
   }
@@ -79,10 +89,71 @@ export function SettingsPage() {
     setEpoch((n) => n + 1);
   }
 
+  function onSaveLengths(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const typicalCycleLength = Number(cycleLength);
+    const typicalPeriodLength = Number(periodLength);
+    if (
+      !Number.isInteger(typicalCycleLength) ||
+      typicalCycleLength < 15 ||
+      typicalCycleLength > 60
+    ) {
+      setLengthError('Typical cycle length must be 15–60 days.');
+      return;
+    }
+    if (
+      !Number.isInteger(typicalPeriodLength) ||
+      typicalPeriodLength < 1 ||
+      typicalPeriodLength > 15
+    ) {
+      setLengthError('Typical period length must be 1–15 days.');
+      return;
+    }
+    setLengthError(null);
+    app.setTypicalLengths({ typicalCycleLength, typicalPeriodLength });
+    setEpoch((n) => n + 1);
+    setStatus('Typical lengths saved.');
+  }
+
   return (
     <div className="settings-page">
       <h1>Settings</h1>
       <DisclaimerBanner />
+
+      <section className="settings-lengths">
+        <h2>Typical lengths</h2>
+        <p className="settings-symptoms__hint">
+          Used for predictions until at least two complete cycles are logged.
+        </p>
+        <form className="stack-form" onSubmit={onSaveLengths}>
+          <label htmlFor="settings-cycle-length">Typical cycle length (days)</label>
+          <input
+            id="settings-cycle-length"
+            type="number"
+            required
+            min={15}
+            max={60}
+            step={1}
+            value={cycleLength}
+            onChange={(e) => setCycleLength(e.target.value)}
+          />
+          <label htmlFor="settings-period-length">Typical period length (days)</label>
+          <input
+            id="settings-period-length"
+            type="number"
+            required
+            min={1}
+            max={15}
+            step={1}
+            value={periodLength}
+            onChange={(e) => setPeriodLength(e.target.value)}
+          />
+          {lengthError ? <p role="alert">{lengthError}</p> : null}
+          <button type="submit">Save lengths</button>
+        </form>
+        <p className="settings-symptoms__hint">Units: Metric (locked)</p>
+      </section>
+
       <section className="settings-symptoms">
         <h2>Visible symptoms</h2>
         <p className="settings-symptoms__hint">
@@ -129,26 +200,34 @@ export function SettingsPage() {
           })}
         </ul>
       </section>
-      <div className="settings-actions">
-        <button type="button" onClick={onDownload}>
-          Download backup (JSON)
-        </button>
-        <button type="button" onClick={onDownloadCsv}>
-          Download CSV
-        </button>
-        <button type="button" onClick={() => fileRef.current?.click()}>
-          Restore backup
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={onRestoreFile}
-        />
-      </div>
-      {error ? <p role="alert">{error}</p> : null}
-      {status ? <p role="status">{status}</p> : null}
+
+      <section className="settings-backup">
+        <h2>Backup</h2>
+        <p className="settings-symptoms__hint">
+          Download JSON, then save to Files.
+        </p>
+        <div className="settings-actions">
+          <button type="button" onClick={onDownload}>
+            Download backup (JSON)
+          </button>
+          <button type="button" onClick={onDownloadCsv}>
+            Download CSV
+          </button>
+          <button type="button" onClick={() => fileRef.current?.click()}>
+            Restore backup
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={onRestoreFile}
+          />
+        </div>
+        {error ? <p role="alert">{error}</p> : null}
+        {status ? <p role="status">{status}</p> : null}
+      </section>
+
       <section className="settings-reminders">
         <h2>Reminders</h2>
         <ul className="settings-toggle-list">
@@ -179,6 +258,19 @@ export function SettingsPage() {
           On iPhone, Home Screen apps have limited notifications. This banner
           still appears in the app.
         </p>
+      </section>
+
+      <section className="settings-install">
+        <h2>Add to Home Screen</h2>
+        <p>
+          In Safari, tap Share, then Add to Home Screen. The tracker stays on
+          this device and works offline after the first load.
+        </p>
+      </section>
+
+      <section className="settings-about">
+        <h2>About</h2>
+        <p>{DISCLAIMER_COPY}</p>
       </section>
     </div>
   );

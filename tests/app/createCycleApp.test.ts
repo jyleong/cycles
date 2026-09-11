@@ -32,4 +32,12 @@ describe('createCycleApp', () => {
   it('exportCsv includes the day-log header', () => {
     expect(app.exportCsv().startsWith('date,flow,mucus,intercourse')).toBe(true);
   });
+
+  it('updates typical lengths used for predictions', () => {
+    app.setTypicalLengths({ typicalCycleLength: 30, typicalPeriodLength: 4 });
+    expect(app.getSettingsView()).toMatchObject({
+      typicalCycleLength: 30,
+      typicalPeriodLength: 4,
+    });
+  });
 });
