@@ -5,7 +5,7 @@ A private, on-device PWA for logging periods and estimating the next period from
 This is **not a medical device** and **not birth control**. Estimates can be wrong.
 
 **Spec:** [cycle-tracker-requirements-v1.md](cycle-tracker-requirements-v1.md)  
-**Plan:** [docs/superpowers/plans/2026-09-07-cycle-tracker.md](docs/superpowers/plans/2026-09-07-cycle-tracker.md)
+**What shipped:** [docs/superpowers/plans/2026-09-07-cycle-tracker.md](docs/superpowers/plans/2026-09-07-cycle-tracker.md)
 
 ## What works today
 
@@ -13,10 +13,10 @@ This is **not a medical device** and **not birth control**. Estimates can be wro
 - Today: flow, cervical mucus, intercourse, symptoms/mood, tags, notes
 - Calendar: logged bleed, spotting, predicted period, estimated fertile window, mucus / intercourse / other-data marks
 - Insights: averages, last 6 cycle lengths, cycle day, days-until, egg-white and intercourse this cycle
-- JSON backup and restore (Settings)
+- Settings: typical lengths, symptom chips, JSON + CSV backup, reminders, Add to Home Screen, disclaimer
 - Installable PWA; data stays in the browser (sql.js → IndexedDB)
 
-Still planned: CSV/PDF export, reminder banners, Settings polish. See the plan.
+v1 is verified. Parked items (PDF, Clue import, PIN, BBT, …) are listed in the shipped note.
 
 ## Estimated fertile window
 
@@ -65,7 +65,7 @@ npm test
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). First visit shows onboarding, then Today / Calendar / Insights (placeholder) / Settings.
+Open [http://localhost:5173](http://localhost:5173). First visit shows onboarding, then Today / Calendar / Insights / Settings.
 
 Other scripts:
 
@@ -96,9 +96,10 @@ Then in Safari: Share → **Add to Home Screen**. iOS notifications are limited 
 |------|------|
 | `src/domain/` | Pure cycle math (no React). Test this hard. |
 | `src/storage/` | SQLite schema, `CycleRepo`, IndexedDB persist |
-| `src/export/` | Versioned JSON backup |
-| `src/ui/` | Screens: onboarding, today, calendar, settings |
-| `tests/` | Vitest (domain, storage, export, UI helpers) |
+| `src/app/` | `createCycleApp` use-cases; UI calls `useApp()` |
+| `src/export/` | Versioned JSON backup, CSV |
+| `src/ui/` | Screens: onboarding, today, calendar, insights, settings |
+| `tests/` | Vitest (domain, storage, export, app, UI helpers) |
 
 Cycles are never stored as source of truth. They are recomputed from `day_log.flow`.
 
