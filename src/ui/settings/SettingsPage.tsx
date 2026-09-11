@@ -13,6 +13,17 @@ import { isSymptomVisible } from '../today/isSymptomVisible';
 const RESTORE_CONFIRM =
   'This replaces all local cycle data with the backup. This cannot be undone. Continue?';
 
+const H2 = 'mb-1 text-sm font-semibold';
+const HINT = 'mb-2 text-[0.8125rem] leading-[1.45] text-muted';
+const SUB = 'mt-3 mb-1.5 text-[0.8125rem] font-semibold text-muted';
+const TOGGLE_LIST = 'm-0 flex list-none flex-col gap-1 p-0';
+const TOGGLE =
+  'flex min-h-tap cursor-pointer items-center justify-between gap-3 px-1';
+const INPUT =
+  'min-h-tap w-full rounded-lg border border-border bg-surface px-3 text-ink';
+const ACTION =
+  'min-h-tap w-full rounded-lg border border-border bg-surface px-4 text-left font-semibold text-ink first:border-accent first:bg-accent first:text-white';
+
 export function SettingsPage() {
   const app = useApp();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -116,17 +127,19 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="settings-page">
+    <div className="flex max-w-md flex-col gap-4">
       <h1>Settings</h1>
       <DisclaimerBanner />
 
-      <section className="settings-lengths">
-        <h2>Typical lengths</h2>
-        <p className="settings-symptoms__hint">
+      <section>
+        <h2 className={H2}>Typical lengths</h2>
+        <p className={HINT}>
           Used for predictions until at least two complete cycles are logged.
         </p>
-        <form className="stack-form" onSubmit={onSaveLengths}>
-          <label htmlFor="settings-cycle-length">Typical cycle length (days)</label>
+        <form className="flex flex-col gap-2" onSubmit={onSaveLengths}>
+          <label className="mt-2 text-sm font-semibold" htmlFor="settings-cycle-length">
+            Typical cycle length (days)
+          </label>
           <input
             id="settings-cycle-length"
             type="number"
@@ -134,10 +147,13 @@ export function SettingsPage() {
             min={15}
             max={60}
             step={1}
+            className={INPUT}
             value={cycleLength}
             onChange={(e) => setCycleLength(e.target.value)}
           />
-          <label htmlFor="settings-period-length">Typical period length (days)</label>
+          <label className="mt-2 text-sm font-semibold" htmlFor="settings-period-length">
+            Typical period length (days)
+          </label>
           <input
             id="settings-period-length"
             type="number"
@@ -145,32 +161,43 @@ export function SettingsPage() {
             min={1}
             max={15}
             step={1}
+            className={INPUT}
             value={periodLength}
             onChange={(e) => setPeriodLength(e.target.value)}
           />
-          {lengthError ? <p role="alert">{lengthError}</p> : null}
-          <button type="submit">Save lengths</button>
+          {lengthError ? (
+            <p className="m-0 text-[#8a2b2b]" role="alert">
+              {lengthError}
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="mt-4 min-h-tap rounded-lg bg-accent px-4 font-semibold text-white"
+          >
+            Save lengths
+          </button>
         </form>
-        <p className="settings-symptoms__hint">Units: Metric (locked)</p>
+        <p className={HINT}>Units: Metric (locked)</p>
       </section>
 
-      <section className="settings-symptoms">
-        <h2>Visible symptoms</h2>
-        <p className="settings-symptoms__hint">
+      <section>
+        <h2 className={H2}>Visible symptoms</h2>
+        <p className={HINT}>
           Hidden chips stay in past days and backups; they only leave Today.
         </p>
-        <h3 className="subsection-label">Pain</h3>
-        <ul className="settings-toggle-list">
+        <h3 className={SUB}>Pain</h3>
+        <ul className={TOGGLE_LIST}>
           {PAIN_IDS.map((id) => {
             const shown = isSymptomVisible(id, visibleSymptomIds);
             const inputId = `visible-symptom-${id}`;
             return (
               <li key={id}>
-                <label className="settings-toggle" htmlFor={inputId}>
+                <label className={TOGGLE} htmlFor={inputId}>
                   <span>{PAIN_LABELS[id]}</span>
                   <input
                     id={inputId}
                     type="checkbox"
+                    className="h-5 w-5 shrink-0 accent-accent"
                     checked={shown}
                     onChange={(e) => setSymptomShown(id, e.target.checked)}
                   />
@@ -179,18 +206,19 @@ export function SettingsPage() {
             );
           })}
         </ul>
-        <h3 className="subsection-label">Mood</h3>
-        <ul className="settings-toggle-list">
+        <h3 className={SUB}>Mood</h3>
+        <ul className={TOGGLE_LIST}>
           {MOOD_IDS.map((id) => {
             const shown = isSymptomVisible(id, visibleSymptomIds);
             const inputId = `visible-symptom-${id}`;
             return (
               <li key={id}>
-                <label className="settings-toggle" htmlFor={inputId}>
+                <label className={TOGGLE} htmlFor={inputId}>
                   <span>{MOOD_LABELS[id]}</span>
                   <input
                     id={inputId}
                     type="checkbox"
+                    className="h-5 w-5 shrink-0 accent-accent"
                     checked={shown}
                     onChange={(e) => setSymptomShown(id, e.target.checked)}
                   />
@@ -201,19 +229,17 @@ export function SettingsPage() {
         </ul>
       </section>
 
-      <section className="settings-backup">
-        <h2>Backup</h2>
-        <p className="settings-symptoms__hint">
-          Download JSON, then save to Files.
-        </p>
-        <div className="settings-actions">
-          <button type="button" onClick={onDownload}>
+      <section>
+        <h2 className={H2}>Backup</h2>
+        <p className={HINT}>Download JSON, then save to Files.</p>
+        <div className="flex flex-col gap-2">
+          <button type="button" className={ACTION} onClick={onDownload}>
             Download backup (JSON)
           </button>
-          <button type="button" onClick={onDownloadCsv}>
+          <button type="button" className={ACTION} onClick={onDownloadCsv}>
             Download CSV
           </button>
-          <button type="button" onClick={() => fileRef.current?.click()}>
+          <button type="button" className={ACTION} onClick={() => fileRef.current?.click()}>
             Restore backup
           </button>
           <input
@@ -224,53 +250,63 @@ export function SettingsPage() {
             onChange={onRestoreFile}
           />
         </div>
-        {error ? <p role="alert">{error}</p> : null}
-        {status ? <p role="status">{status}</p> : null}
+        {error ? (
+          <p className="m-0 text-[#8a2b2b]" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {status ? (
+          <p className="m-0 text-muted" role="status">
+            {status}
+          </p>
+        ) : null}
       </section>
 
-      <section className="settings-reminders">
-        <h2>Reminders</h2>
-        <ul className="settings-toggle-list">
+      <section>
+        <h2 className={H2}>Reminders</h2>
+        <ul className={TOGGLE_LIST}>
           <li>
-            <label className="settings-toggle" htmlFor="reminder-period">
+            <label className={TOGGLE} htmlFor="reminder-period">
               <span>Period start reminder</span>
               <input
                 id="reminder-period"
                 type="checkbox"
+                className="h-5 w-5 shrink-0 accent-accent"
                 checked={settings.notificationPeriodReminder}
                 onChange={(e) => setPeriodReminder(e.target.checked)}
               />
             </label>
           </li>
           <li>
-            <label className="settings-toggle" htmlFor="reminder-daily">
+            <label className={TOGGLE} htmlFor="reminder-daily">
               <span>Daily log reminder</span>
               <input
                 id="reminder-daily"
                 type="checkbox"
+                className="h-5 w-5 shrink-0 accent-accent"
                 checked={settings.notificationDailyLog}
                 onChange={(e) => setDailyLogReminder(e.target.checked)}
               />
             </label>
           </li>
         </ul>
-        <p className="settings-reminders__hint">
+        <p className="mt-3 max-w-xl text-sm text-muted">
           On iPhone, Home Screen apps have limited notifications. This banner
           still appears in the app.
         </p>
       </section>
 
-      <section className="settings-install">
-        <h2>Add to Home Screen</h2>
-        <p>
+      <section>
+        <h2 className={H2}>Add to Home Screen</h2>
+        <p className={HINT}>
           In Safari, tap Share, then Add to Home Screen. The tracker stays on
           this device and works offline after the first load.
         </p>
       </section>
 
-      <section className="settings-about">
-        <h2>About</h2>
-        <p>{DISCLAIMER_COPY}</p>
+      <section>
+        <h2 className={H2}>About</h2>
+        <p className={HINT}>{DISCLAIMER_COPY}</p>
       </section>
     </div>
   );
