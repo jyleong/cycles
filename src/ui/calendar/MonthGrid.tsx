@@ -34,19 +34,19 @@ export function MonthGrid({
   labelledBy: string;
 }) {
   return (
-    <div className="month-grid" role="region" aria-labelledby={labelledBy}>
-      <div className="month-grid__weekdays">
+    <div className="flex flex-col gap-1" role="region" aria-labelledby={labelledBy}>
+      <div className="grid grid-cols-[repeat(7,minmax(var(--spacing-tap),1fr))] gap-0.5">
         {WEEKDAY_LABELS.map((label, i) => (
           <div
             key={label}
-            className="month-grid__weekday"
+            className="flex min-h-6 items-center justify-center text-xs font-semibold text-muted"
             title={WEEKDAY_NAMES[i] ?? label}
           >
             {label}
           </div>
         ))}
       </div>
-      <div className="month-grid__days">
+      <div className="grid grid-cols-[repeat(7,minmax(var(--spacing-tap),1fr))] gap-0.5">
         {cells.map((cell) => {
           const visual = dayVisual(
             cell.date,

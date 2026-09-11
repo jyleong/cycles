@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import './ui/theme.css';
+@import './ui/calendar-marks.css';
 
 @theme {
   --color-bg: #f4f1ea;
@@ -14,4 +14,45 @@
   --color-fertile: #2f6b66;
   --spacing-tap: 2.75rem; /* 44px */
   --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color-scheme: light;
+    line-height: 1.5;
+    font-size: 16px;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: 1.75rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    min-height: var(--spacing-tap);
+  }
 }

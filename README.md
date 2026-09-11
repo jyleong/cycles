@@ -98,7 +98,7 @@ Then in Safari: Share → **Add to Home Screen**. iOS notifications are limited 
 | `src/storage/` | SQLite schema, `CycleRepo`, IndexedDB persist |
 | `src/app/` | `createCycleApp` use-cases; UI calls `useApp()` |
 | `src/export/` | Versioned JSON backup, CSV |
-| `src/ui/` | Screens: onboarding, today, calendar, insights, settings |
+| `src/ui/` | Screens: onboarding, today, calendar, insights, settings. Layout is Tailwind; calendar marks stay in `src/ui/calendar-marks.css`. |
 | `tests/` | Vitest (domain, storage, export, app, UI helpers) |
 
 Cycles are never stored as source of truth. They are recomputed from `day_log.flow`.
