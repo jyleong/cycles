@@ -72,7 +72,7 @@ export function TodayPage() {
   }
 
   return (
-    <div className="today-page">
+    <div>
       <div className="date-nav">
         <button type="button" aria-label="Previous day" onClick={() => go(-1)}>
           ‹
@@ -85,11 +85,11 @@ export function TodayPage() {
       {cycleDay != null && cycleDay >= 1 ? (
         <p className="cycle-day">Cycle day {cycleDay}</p>
       ) : null}
-      <h2 className="section-label">Flow</h2>
+      <h2 className="mt-5 mb-2 text-sm font-semibold first-of-type:mt-0">Flow</h2>
       <FlowPicker value={day?.flow ?? null} onChange={onFlow} />
-      <h2 className="section-label">Cervical mucus</h2>
+      <h2 className="mt-5 mb-2 text-sm font-semibold">Cervical mucus</h2>
       <MucusPicker value={day?.mucus ?? null} onChange={onMucus} />
-      <h2 className="section-label">Intercourse</h2>
+      <h2 className="mt-5 mb-2 text-sm font-semibold">Intercourse</h2>
       <IntercourseFields
         value={{
           intercourse: day?.intercourse ?? null,
@@ -97,25 +97,25 @@ export function TodayPage() {
         }}
         onChange={onIntercourse}
       />
-      <h2 className="section-label">Symptoms</h2>
+      <h2 className="mt-5 mb-2 text-sm font-semibold">Symptoms</h2>
       <SymptomChips
         value={day?.symptoms ?? []}
         onChange={onSymptoms}
         visibleSymptomIds={visibleSymptomIds}
       />
-      <h2 className="section-label">Tags</h2>
+      <h2 className="mt-5 mb-2 text-sm font-semibold">Tags</h2>
       <TagField
         selected={day?.tags ?? []}
         catalog={tags}
         onChange={onTags}
         onEnsureTag={(label) => app.ensureCustomTag(label)}
       />
-      <h2 className="section-label">
+      <h2 className="mt-5 mb-2 text-sm font-semibold">
         <label htmlFor="day-note">Note</label>
       </h2>
       <textarea
         id="day-note"
-        className="day-note"
+        className="block min-h-[5.5rem] w-full resize-y rounded-lg border border-border bg-surface px-3 py-2.5 leading-snug text-ink"
         value={noteDraft}
         onChange={(e) => setNoteDraft(e.target.value)}
         rows={3}

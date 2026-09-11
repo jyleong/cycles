@@ -1,5 +1,9 @@
 import type { DayLog } from '../../domain/types';
 
+const CHIP_ROW = 'flex flex-wrap gap-2';
+const CHIP =
+  'min-h-tap cursor-pointer rounded-full border border-border bg-surface px-3.5 font-semibold text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white';
+
 type MucusValue = NonNullable<DayLog['mucus']>;
 
 const MUCUS_CHIPS: Array<{ value: MucusValue; label: string }> = [
@@ -18,13 +22,13 @@ export function MucusPicker({
   onChange: (mucus: DayLog['mucus']) => void;
 }) {
   return (
-    <div className="mucus-picker">
-      <div className="chip-row" role="group" aria-label="Cervical mucus">
+    <div>
+      <div className={CHIP_ROW} role="group" aria-label="Cervical mucus">
         {MUCUS_CHIPS.map((chip) => (
           <button
             key={chip.value}
             type="button"
-            className="chip"
+            className={CHIP}
             aria-pressed={value === chip.value}
             data-mucus={chip.value}
             onClick={() => onChange(chip.value)}
@@ -34,14 +38,14 @@ export function MucusPicker({
         ))}
         <button
           type="button"
-          className="chip"
+          className={CHIP}
           data-mucus="clear"
           onClick={() => onChange(null)}
         >
           Clear
         </button>
       </div>
-      <p className="field-hint">
+      <p className="mt-2 text-[0.8125rem] leading-[1.35] text-muted">
         Egg-white / stretchy is typically associated with the fertile window.
       </p>
     </div>

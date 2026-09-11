@@ -1,5 +1,10 @@
 import type { DayLog } from '../../domain/types';
 
+const CHIP_ROW = 'flex flex-wrap gap-2';
+const CHIP =
+  'min-h-tap cursor-pointer rounded-full border border-border bg-surface px-3.5 font-semibold text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white';
+const SUBSECTION = 'mt-3 mb-1.5 text-[0.8125rem] font-semibold text-muted';
+
 type Protection = NonNullable<DayLog['intercourseProtection']>;
 type Count = 1 | 2;
 
@@ -37,11 +42,11 @@ export function IntercourseFields({
   }
 
   return (
-    <div className="intercourse-fields">
-      <div className="chip-row" role="group" aria-label="Intercourse">
+    <div>
+      <div className={CHIP_ROW} role="group" aria-label="Intercourse">
         <button
           type="button"
-          className="chip"
+          className={CHIP}
           aria-pressed={logged}
           aria-label={logged ? 'Intercourse yes' : 'Intercourse not logged'}
           data-intercourse={logged ? 'yes' : 'not-logged'}
@@ -52,13 +57,13 @@ export function IntercourseFields({
       </div>
       {logged ? (
         <>
-          <h3 className="subsection-label">Protection</h3>
-          <div className="chip-row" role="group" aria-label="Protection">
+          <h3 className={SUBSECTION}>Protection</h3>
+          <div className={CHIP_ROW} role="group" aria-label="Protection">
             {PROTECTION_CHIPS.map((chip) => (
               <button
                 key={chip.value}
                 type="button"
-                className="chip"
+                className={CHIP}
                 aria-pressed={value.intercourseProtection === chip.value}
                 data-protection={chip.value}
                 onClick={() =>
@@ -72,13 +77,13 @@ export function IntercourseFields({
               </button>
             ))}
           </div>
-          <h3 className="subsection-label">Count</h3>
-          <div className="chip-row" role="group" aria-label="Intercourse count">
+          <h3 className={SUBSECTION}>Count</h3>
+          <div className={CHIP_ROW} role="group" aria-label="Intercourse count">
             {COUNT_CHIPS.map((chip) => (
               <button
                 key={chip.value}
                 type="button"
-                className="chip"
+                className={CHIP}
                 aria-pressed={value.intercourse === chip.value}
                 data-count={chip.value}
                 onClick={() =>

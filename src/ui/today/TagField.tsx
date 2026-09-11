@@ -1,6 +1,10 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { CustomTag } from '../../domain/types';
 
+const CHIP_ROW = 'flex flex-wrap gap-2';
+const CHIP =
+  'min-h-tap cursor-pointer rounded-full border border-border bg-surface px-3.5 font-semibold text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white disabled:cursor-not-allowed disabled:opacity-45';
+
 export function TagField({
   selected,
   catalog,
@@ -50,14 +54,14 @@ export function TagField({
   }
 
   return (
-    <div className="tag-field">
+    <div className="flex flex-col gap-3">
       {visible.length > 0 ? (
-        <div className="chip-row" role="group" aria-label="Tags">
+        <div className={CHIP_ROW} role="group" aria-label="Tags">
           {visible.map((tag) => (
             <button
               key={tag.id}
               type="button"
-              className="chip"
+              className={CHIP}
               aria-pressed={isSelected(tag.label)}
               data-tag={tag.id}
               onClick={() => toggle(tag.label)}
@@ -67,21 +71,29 @@ export function TagField({
           ))}
         </div>
       ) : null}
-      <form className="tag-field__add" onSubmit={onSubmit}>
-        <label className="tag-field__label" htmlFor="tag-input">
+      <form onSubmit={onSubmit}>
+        <label
+          className="mb-1.5 block text-[0.8125rem] font-semibold text-muted"
+          htmlFor="tag-input"
+        >
           Add tag
         </label>
-        <div className="tag-field__row">
+        <div className="flex items-stretch gap-2">
           <input
             id="tag-input"
             type="text"
+            className="min-h-tap flex-1 rounded-lg border border-border bg-surface px-3 text-ink"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
             autoComplete="off"
             placeholder="Type a tag"
           />
-          <button type="submit" className="chip" disabled={draft.trim().length === 0}>
+          <button
+            type="submit"
+            className={CHIP}
+            disabled={draft.trim().length === 0}
+          >
             Add
           </button>
         </div>

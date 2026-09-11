@@ -13,6 +13,12 @@ import { isSymptomVisible } from './isSymptomVisible';
 
 type SymptomEntry = DayLog['symptoms'][number];
 
+const CHIP_ROW = 'flex flex-wrap gap-2';
+const CHIP =
+  'min-h-tap cursor-pointer rounded-full border border-border bg-surface px-3.5 font-semibold text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white';
+const CHIP_COMPACT = `${CHIP} px-2.5 text-[0.8125rem]`;
+const SUBSECTION = 'mt-3 mb-1.5 text-[0.8125rem] font-semibold text-muted';
+
 const DEFAULT_PAIN_INTENSITY: Intensity = 'moderate';
 
 function entryFor(symptoms: DayLog['symptoms'], id: string): SymptomEntry | undefined {
@@ -57,11 +63,11 @@ export function SymptomChips({
   );
 
   return (
-    <div className="symptom-chips">
+    <div>
       {painIds.length > 0 ? (
         <>
-          <h3 className="subsection-label">Pain</h3>
-          <div className="chip-row" role="group" aria-label="Pain">
+          <h3 className={SUBSECTION}>Pain</h3>
+          <div className={CHIP_ROW} role="group" aria-label="Pain">
             {painIds.map((id) => {
               const entry = entryFor(value, id);
               const pressed = entry != null;
@@ -69,7 +75,7 @@ export function SymptomChips({
                 <button
                   key={id}
                   type="button"
-                  className="chip"
+                  className={CHIP}
                   aria-pressed={pressed}
                   data-pain={id}
                   onClick={() =>
@@ -92,12 +98,15 @@ export function SymptomChips({
             if (entry == null) return null;
             const intensity = entry.intensity ?? DEFAULT_PAIN_INTENSITY;
             return (
-              <div key={`${id}-intensity`} className="intensity-row">
-                <span className="intensity-row__label" id={`intensity-${id}-label`}>
+              <div key={`${id}-intensity`} className="mt-2">
+                <span
+                  className="mb-1 block text-xs text-muted"
+                  id={`intensity-${id}-label`}
+                >
                   {PAIN_LABELS[id]} intensity
                 </span>
                 <div
-                  className="chip-row chip-row--compact"
+                  className={CHIP_ROW}
                   role="group"
                   aria-labelledby={`intensity-${id}-label`}
                 >
@@ -105,7 +114,7 @@ export function SymptomChips({
                     <button
                       key={opt}
                       type="button"
-                      className="chip chip--compact"
+                      className={CHIP_COMPACT}
                       aria-pressed={intensity === opt}
                       data-pain-intensity={id}
                       data-intensity={opt}
@@ -122,15 +131,15 @@ export function SymptomChips({
       ) : null}
       {moodIds.length > 0 ? (
         <>
-          <h3 className="subsection-label">Mood</h3>
-          <div className="chip-row" role="group" aria-label="Mood">
+          <h3 className={SUBSECTION}>Mood</h3>
+          <div className={CHIP_ROW} role="group" aria-label="Mood">
             {moodIds.map((id) => {
               const pressed = entryFor(value, id) != null;
               return (
                 <button
                   key={id}
                   type="button"
-                  className="chip"
+                  className={CHIP}
                   aria-pressed={pressed}
                   data-mood={id}
                   onClick={() => onChange(toggleMood(value, id))}
