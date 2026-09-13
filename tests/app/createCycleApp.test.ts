@@ -40,4 +40,12 @@ describe('createCycleApp', () => {
       typicalPeriodLength: 4,
     });
   });
+
+  it('toggles omitIntercourseFromPdf and exportPdf returns a PDF', async () => {
+    expect(app.getSettingsView().omitIntercourseFromPdf).toBe(false);
+    app.setOmitIntercourseFromPdf(true);
+    expect(app.getSettingsView().omitIntercourseFromPdf).toBe(true);
+    const bytes = await app.exportPdf();
+    expect(new TextDecoder().decode(bytes.slice(0, 4))).toBe('%PDF');
+  });
 });

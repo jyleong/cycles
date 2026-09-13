@@ -1,5 +1,6 @@
 import { MOOD_IDS, PAIN_IDS } from '../domain/catalog';
 import {
+  addDays,
   averages,
   buildCycles,
   buildInsights,
@@ -11,6 +12,9 @@ import {
 import type { CustomTag, DayLog, Flow, IsoDate } from '../domain/types';
 import { daysToCsv } from '../export/csv';
 import { serializeBackup, type BackupFile } from '../export/json';
+import { buildPdf } from '../export/pdf';
+import { buildPdfModel } from '../export/pdfModel';
+import { DISCLAIMER_COPY } from '../ui/DisclaimerBanner';
 import type { CycleRepo } from '../storage/repo';
 import {
   calendarMarks,
@@ -66,6 +70,7 @@ export type SettingsView = {
   notificationDailyLog: boolean;
   typicalCycleLength: number;
   typicalPeriodLength: number;
+  omitIntercourseFromPdf: boolean;
 };
 
 export type CycleApp = {
@@ -101,9 +106,11 @@ export type CycleApp = {
     typicalCycleLength: number;
     typicalPeriodLength: number;
   }): void;
+  setOmitIntercourseFromPdf(on: boolean): void;
 
   exportJson(): string;
   exportCsv(): string;
+  exportPdf(): Promise<Uint8Array>;
   restoreBackup(backup: BackupFile): void;
 };
 
@@ -262,6 +269,7 @@ export function createCycleApp(repo: CycleRepo): CycleApp {
         notificationDailyLog: meta.notificationDailyLog,
         typicalCycleLength: meta.typicalCycleLength,
         typicalPeriodLength: meta.typicalPeriodLength,
+        omitIntercourseFromPdf: meta.omitIntercourseFromPdf,
       };
     },
 
@@ -296,12 +304,28 @@ export function createCycleApp(repo: CycleRepo): CycleApp {
       notifyRemindersChanged();
     },
 
+    setOmitIntercourseFromPdf(on) {
+      repo.setMeta({ omitIntercourseFromPdf: on });
+    },
+
     exportJson() {
       return serializeBackup(repo.exportAll());
     },
 
     exportCsv() {
       return daysToCsv(repo.exportAll().days);
+    },
+
+    async exportPdf() {
+      const { today, meta, insights } = snapshot();
+      const recentDays = repo.listDays(addDays(today, -30), today);
+      const model = buildPdfModel({
+        insights,
+        recentDays,
+        omitIntercourse: meta.omitIntercourseFromPdf,
+        disclaimer: DISCLAIMER_COPY,
+      });
+      return buildPdf(model);
     },
 
     restoreBackup(backup) {

@@ -77,6 +77,21 @@ export function SettingsPage() {
     downloadBlob(new Blob([csv], { type: 'text/csv' }), 'cycle-tracker-days.csv');
   }
 
+  async function onDownloadPdf() {
+    const bytes = await app.exportPdf();
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    downloadBlob(
+      new Blob([copy.buffer], { type: 'application/pdf' }),
+      'cycles-summary.pdf',
+    );
+  }
+
+  function setOmitIntercourseFromPdf(on: boolean) {
+    app.setOmitIntercourseFromPdf(on);
+    setEpoch((n) => n + 1);
+  }
+
   async function onRestoreFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -246,12 +261,29 @@ export function SettingsPage() {
           Download JSON, then save to Files. Restoring uses Files; iPhone lock
           (Face ID or passcode) protects that sheet.
         </p>
+        <ul className={TOGGLE_LIST}>
+          <li>
+            <label className={TOGGLE} htmlFor="omit-intercourse-from-pdf">
+              <span>Omit intercourse from PDF</span>
+              <input
+                id="omit-intercourse-from-pdf"
+                type="checkbox"
+                className="h-5 w-5 shrink-0 accent-accent"
+                checked={settings.omitIntercourseFromPdf}
+                onChange={(e) => setOmitIntercourseFromPdf(e.target.checked)}
+              />
+            </label>
+          </li>
+        </ul>
         <div className="flex flex-col gap-2">
           <button type="button" className={ACTION} onClick={onDownload}>
             Download backup (JSON)
           </button>
           <button type="button" className={ACTION} onClick={onDownloadCsv}>
             Download CSV
+          </button>
+          <button type="button" className={ACTION} onClick={() => void onDownloadPdf()}>
+            Download PDF
           </button>
           <button type="button" className={ACTION} onClick={() => fileRef.current?.click()}>
             Restore backup
