@@ -14,11 +14,12 @@ Private, installable iPhone PWA. No account, no server, no analytics. Data is sq
 | Today | Flow, mucus, intercourse, pain/mood, tags, notes |
 | Calendar | Sunday-first month. Logged period, spotting, predicted period, estimated fertile window, mucus / intercourse / other-data marks |
 | Insights | Averages (last 6 complete cycles), cycle day, days-until, egg-white and intercourse this cycle, symptom counts by phase |
-| Settings | Typical lengths, metric locked, visible symptom chips, JSON + CSV backup/restore, reminders, A2HS help, disclaimer |
+| Settings | Typical lengths, metric locked, visible symptom chips, JSON + CSV backup/restore, on-device PDF for clinician, reminders, A2HS help, disclaimer |
 | Reminders | Opt-in in-app banners for period-today/tomorrow and daily log. iOS: no push server |
 | PWA | Offline after first load, Add to Home Screen help |
+| Public site | Landing `/`, privacy `/privacy`; tracker `/app`; A2HS `start_url` `/app/today`; no sync |
 
-**Not in v1 (parked):** PDF export, Clue import, PIN, exclude cycle from averages, multi-day paint, BBT, partner sync, mucus sensation chips, HealthKit.
+**Not in v1 (parked):** Clue import, PIN, exclude cycle from averages, multi-day paint, BBT, partner sync, mucus sensation chips, HealthKit.
 
 ## Architecture
 
@@ -26,7 +27,7 @@ Private, installable iPhone PWA. No account, no server, no analytics. Data is sq
 - `src/storage/` — SQLite schema + `CycleRepo`. Derived cycles are never stored.
 - `src/app/` — `createCycleApp`: use-cases. Screens call `useApp()`, not `repo.upsertDay`.
 - `src/ui/` — pages and widgets. `DbProvider` opens sql.js and injects `CycleApp`.
-- `src/export/` — versioned JSON backup, CSV of day logs.
+- `src/export/` — versioned JSON backup, CSV of day logs, on-device PDF summary.
 
 ## Rules that still bind
 

@@ -9,14 +9,16 @@ This is **not a medical device** and **not birth control**. Estimates can be wro
 
 ## What works today
 
+- Public site: landing `/` and privacy `/privacy` (sendable when hosted; no account, no sync)
+- Tracker under `/app` (Add to Home Screen opens `/app/today`)
 - Onboarding: last period start, typical cycle length (default 28), typical period length (default 5)
 - Today: flow, cervical mucus, intercourse, symptoms/mood, tags, notes
 - Calendar: logged bleed, spotting, predicted period, estimated fertile window, mucus / intercourse / other-data marks
 - Insights: averages, last 6 cycle lengths, cycle day, days-until, egg-white and intercourse this cycle
-- Settings: typical lengths, symptom chips, JSON + CSV backup, reminders, Add to Home Screen, disclaimer
+- Settings: typical lengths, symptom chips, JSON + CSV backup, on-device PDF for a clinician visit, reminders, Add to Home Screen, disclaimer
 - Installable PWA; data stays in the browser (sql.js → IndexedDB)
 
-v1 is verified. Parked items (PDF, Clue import, PIN, BBT, …) are listed in the shipped note.
+v1 is verified. Parked items (Clue import, PIN, BBT, …) are listed in the shipped note.
 
 ## Estimated fertile window
 
@@ -65,7 +67,11 @@ npm test
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). First visit shows onboarding, then Today / Calendar / Insights / Settings.
+- Landing: [http://localhost:5173/](http://localhost:5173/)
+- Privacy: [http://localhost:5173/privacy](http://localhost:5173/privacy)
+- Tracker: [http://localhost:5173/app](http://localhost:5173/app) (onboarding on first visit, then Today / Calendar / Insights / Settings)
+
+When hosted, send the site root and `/privacy`. The tracker lives at `/app`. A2HS opens `/app/today`, not the marketing page.
 
 Other scripts:
 
@@ -82,13 +88,14 @@ npm run test:watch
 1. Serve the production build on your LAN (`npm run build && npm run preview -- --host`), or
 2. Use a tunnel / your usual static host.
 
-Then in Safari: Share → **Add to Home Screen**. iOS notifications are limited for Home Screen apps; Phase 0 documents that in Settings. The in-app UI is the reliable reminder path.
+Then in Safari: Share → **Add to Home Screen**. The home-screen icon opens the tracker (`/app/today`). iOS notifications are limited for Home Screen apps; Phase 0 documents that in Settings. The in-app UI is the reliable reminder path.
 
 ### Data and backup
 
-- Storage is local only. Clearing site data wipes the database.
+- Storage is local only. Clearing site data wipes the database. There is no account sync.
 - Settings → **Download backup (JSON)** for a full-fidelity file. Save it to Files on iOS.
-- **Restore backup** replaces all local data after a confirm.
+- **Restore backup** replaces all local data after a confirm. Unlocking the phone / Files uses Face ID or the device passcode — that prompt is Apple’s; the website never sees the PIN.
+- Settings → **Download PDF** builds an on-device summary for a clinician visit (optional omit-intercourse toggle).
 
 ## Layout
 
@@ -97,7 +104,7 @@ Then in Safari: Share → **Add to Home Screen**. iOS notifications are limited 
 | `src/domain/` | Pure cycle math (no React). Test this hard. |
 | `src/storage/` | SQLite schema, `CycleRepo`, IndexedDB persist |
 | `src/app/` | `createCycleApp` use-cases; UI calls `useApp()` |
-| `src/export/` | Versioned JSON backup, CSV |
+| `src/export/` | Versioned JSON backup, CSV, on-device PDF summary |
 | `src/ui/` | Screens: onboarding, today, calendar, insights, settings. Layout is Tailwind; calendar marks stay in `src/ui/calendar-marks.css`. |
 | `tests/` | Vitest (domain, storage, export, app, UI helpers) |
 
