@@ -1,24 +1,15 @@
 import { useState } from 'react';
 import {
-  isStandaloneDisplay,
   markInstallHelpSeen,
   readInstallHelpSeen,
+  readStandaloneDisplay,
   shouldShowInstallHelp,
 } from '../../pwa/installHint';
-
-function currentStandalone(): boolean {
-  return isStandaloneDisplay(
-    window.matchMedia('(display-mode: standalone)').matches,
-    'standalone' in navigator
-      ? Boolean((navigator as { standalone?: boolean }).standalone)
-      : undefined,
-  );
-}
 
 export function InstallHelp() {
   const [open, setOpen] = useState(() =>
     shouldShowInstallHelp({
-      standalone: currentStandalone(),
+      standalone: readStandaloneDisplay(),
       seen: readInstallHelpSeen(),
     }),
   );

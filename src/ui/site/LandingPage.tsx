@@ -52,7 +52,8 @@ export function LandingPage() {
               Open the tracker — free
             </Link>
             <p className="mt-3 max-w-md text-[0.8125rem] leading-[1.45] text-muted">
-              Add to Home Screen in Safari. Works offline after the first visit.
+              Works offline after the first visit. Add to Home Screen from the
+              tracker, not this page.
             </p>
           </section>
 
@@ -83,8 +84,8 @@ export function LandingPage() {
                 Log when something happens — no daily homework.
               </li>
               <li className={STEP_ITEM}>
-                <strong>Add to Home Screen</strong> (Safari Share). The tracker
-                icon opens the app, not this page.
+                Open the tracker, then <strong>Add to Home Screen</strong>{' '}
+                (Safari Share) from there so the icon opens the app.
               </li>
               <li className={STEP_ITEM}>
                 <strong>Backup & restore:</strong> Settings → Download JSON,

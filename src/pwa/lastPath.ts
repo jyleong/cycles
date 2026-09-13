@@ -7,6 +7,10 @@ const APP_SCREENS = new Set([
   '/app/settings',
 ]);
 
+export function legacyToAppHref(pathname: string, search: string): string {
+  return `/app${pathname}${search}`;
+}
+
 export function isRestorablePath(path: string): boolean {
   const q = path.indexOf('?');
   const pathname = q === -1 ? path : path.slice(0, q);

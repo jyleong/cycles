@@ -14,6 +14,15 @@ export function isStandaloneDisplay(
   return displayModeStandalone || iosStandalone === true;
 }
 
+export function readStandaloneDisplay(): boolean {
+  return isStandaloneDisplay(
+    window.matchMedia('(display-mode: standalone)').matches,
+    'standalone' in navigator
+      ? Boolean((navigator as { standalone?: boolean }).standalone)
+      : undefined,
+  );
+}
+
 export function readInstallHelpSeen(): boolean {
   try {
     return localStorage.getItem(INSTALL_HELP_FLAG) === '1';

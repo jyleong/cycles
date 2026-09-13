@@ -2,8 +2,22 @@ import { describe, it, expect } from 'vitest';
 import {
   isRestorablePath,
   lastPathFromStorage,
+  legacyToAppHref,
   pathToStore,
 } from '../../src/pwa/lastPath';
+
+describe('legacyToAppHref', () => {
+  it('keeps the Today date query on the /app prefix', () => {
+    expect(legacyToAppHref('/today', '?date=2026-01-15')).toBe(
+      '/app/today?date=2026-01-15',
+    );
+  });
+
+  it('prefixes other legacy screens without inventing a query', () => {
+    expect(legacyToAppHref('/calendar', '')).toBe('/app/calendar');
+    expect(legacyToAppHref('/onboarding', '')).toBe('/app/onboarding');
+  });
+});
 
 describe('isRestorablePath', () => {
   it('accepts the four app screens', () => {

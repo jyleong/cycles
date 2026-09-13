@@ -15,6 +15,12 @@ function RootRedirect() {
   return <Navigate to={onboarded ? readLastPath() : '/app/onboarding'} replace />;
 }
 
+function RequireOnboarded() {
+  const onboarded = useApp().isOnboarded();
+  if (!onboarded) return <Navigate to="/app/onboarding" replace />;
+  return <AppShell />;
+}
+
 function LastPathTracker() {
   const location = useLocation();
   useEffect(() => {
@@ -31,7 +37,7 @@ export default function TrackerApp() {
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route element={<AppShell />}>
+        <Route element={<RequireOnboarded />}>
           <Route path="/today" element={<TodayPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/insights" element={<InsightsPage />} />
