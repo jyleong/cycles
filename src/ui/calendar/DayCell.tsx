@@ -43,7 +43,7 @@ export function DayCell({
 
   return (
     <Link
-      to={`/today?date=${date}`}
+      to={`/app/today?date=${date}`}
       className={classes.join(' ')}
       aria-label={dayAriaLabel({
         date,

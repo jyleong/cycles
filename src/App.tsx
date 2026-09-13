@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { readLastPath, writeLastPath } from './pwa/lastPath';
 import { AppShell } from './ui/AppShell';
 import { useApp } from './ui/DbProvider';
@@ -12,7 +12,7 @@ import { TodayPage } from './ui/today/TodayPage';
 
 function RootRedirect() {
   const onboarded = useApp().isOnboarded();
-  return <Navigate to={onboarded ? readLastPath() : '/onboarding'} replace />;
+  return <Navigate to={onboarded ? readLastPath() : '/app/onboarding'} replace />;
 }
 
 function LastPathTracker() {
@@ -23,9 +23,9 @@ function LastPathTracker() {
   return null;
 }
 
-export default function App() {
+export default function TrackerApp() {
   return (
-    <BrowserRouter>
+    <>
       <LastPathTracker />
       <InstallHelp />
       <Routes>
@@ -38,6 +38,6 @@ export default function App() {
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </>
   );
 }

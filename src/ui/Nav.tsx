@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router';
 
 const ITEMS = [
-  { to: '/today', label: 'Today' },
-  { to: '/calendar', label: 'Calendar' },
-  { to: '/insights', label: 'Insights' },
-  { to: '/settings', label: 'Settings' },
+  { to: '/app/today', label: 'Today' },
+  { to: '/app/calendar', label: 'Calendar' },
+  { to: '/app/insights', label: 'Insights' },
+  { to: '/app/settings', label: 'Settings' },
 ] as const;
 
 export function Nav() {

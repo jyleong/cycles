@@ -41,7 +41,7 @@ export function OnboardingPage() {
       typicalCycleLength,
       typicalPeriodLength,
     });
-    navigate('/today', { replace: true });
+    navigate('/app/today', { replace: true });
   }
 
   return (

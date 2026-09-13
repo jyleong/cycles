@@ -1,6 +1,11 @@
 export const LAST_PATH_KEY = 'cycle-tracker.last-path';
 
-const APP_SCREENS = new Set(['/today', '/calendar', '/insights', '/settings']);
+const APP_SCREENS = new Set([
+  '/app/today',
+  '/app/calendar',
+  '/app/insights',
+  '/app/settings',
+]);
 
 export function isRestorablePath(path: string): boolean {
   const q = path.indexOf('?');
@@ -10,7 +15,7 @@ export function isRestorablePath(path: string): boolean {
 
 export function lastPathFromStorage(raw: string | null): string {
   if (raw != null && isRestorablePath(raw)) return raw;
-  return '/today';
+  return '/app/today';
 }
 
 export function pathToStore(pathname: string, search: string): string | null {
@@ -22,7 +27,7 @@ export function readLastPath(): string {
   try {
     return lastPathFromStorage(sessionStorage.getItem(LAST_PATH_KEY));
   } catch {
-    return '/today';
+    return '/app/today';
   }
 }
 

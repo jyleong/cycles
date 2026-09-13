@@ -16,7 +16,7 @@ export default defineConfig({
         name: 'Cycle Tracker',
         short_name: 'Cycles',
         display: 'standalone',
-        start_url: '/',
+        start_url: '/app/today',
         theme_color: THEME,
         background_color: THEME,
         lang: 'en',
