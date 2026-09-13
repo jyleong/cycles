@@ -6,7 +6,7 @@ export function UpcomingBanner({ lines }: UpcomingBannerProps) {
   if (lines.length === 0) return null;
   return (
     <aside
-      className="mb-4 max-w-xl rounded-xl border border-border bg-accent-soft px-4 py-3 text-ink"
+      className="mb-4 max-w-xl rounded-2xl border border-border bg-accent-soft px-4 py-3 text-ink"
       role="status"
       aria-live="polite"
     >

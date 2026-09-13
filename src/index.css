@@ -14,6 +14,10 @@
   --color-fertile: #2f6b66;
   --spacing-tap: 2.75rem; /* 44px */
   --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-lg: 0.85rem;
+  --radius-xl: 1.15rem;
+  --radius-2xl: 1.35rem;
+  --shadow-card: 0 8px 28px rgba(26, 35, 34, 0.08);
 }
 
 @layer base {

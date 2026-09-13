@@ -32,7 +32,7 @@ export function InstallHelp() {
 
   return (
     <div
-      className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] z-20 max-w-md rounded-xl border border-border bg-surface p-4 shadow-[0_8px_24px_rgba(26,35,34,0.12)]"
+      className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] z-20 max-w-md rounded-2xl border border-border bg-surface p-4 shadow-[0_8px_24px_rgba(26,35,34,0.12)]"
       role="dialog"
       aria-labelledby="install-help-title"
       aria-describedby="install-help-copy"
