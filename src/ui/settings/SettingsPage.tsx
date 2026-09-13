@@ -6,12 +6,16 @@ import {
   PAIN_LABELS,
 } from '../../domain/catalog';
 import { parseBackup, type BackupFile } from '../../export/json';
+import {
+  confirmWithDeviceLock,
+  deviceUnlockAvailable,
+} from '../../pwa/deviceUnlock';
 import { DISCLAIMER_COPY, DisclaimerBanner } from '../DisclaimerBanner';
 import { useApp } from '../DbProvider';
 import { isSymptomVisible } from '../today/isSymptomVisible';
 
 const RESTORE_CONFIRM =
-  'This replaces all local cycle data with the backup. This cannot be undone. Continue?';
+  'This replaces all local cycle data. Your iPhone may ask for Face ID or passcode (that stays on the device). Continue?';
 
 const H2 = 'mb-1 text-sm font-semibold';
 const HINT = 'mb-2 text-[0.8125rem] leading-[1.45] text-muted';
@@ -87,6 +91,13 @@ export function SettingsPage() {
       return;
     }
     if (!window.confirm(RESTORE_CONFIRM)) return;
+    if (deviceUnlockAvailable()) {
+      try {
+        await confirmWithDeviceLock();
+      } catch {
+        return;
+      }
+    }
     app.restoreBackup(backup);
     const next = app.getSettingsView();
     setCycleLength(String(next.typicalCycleLength));
@@ -231,7 +242,10 @@ export function SettingsPage() {
 
       <section>
         <h2 className={H2}>Backup</h2>
-        <p className={HINT}>Download JSON, then save to Files.</p>
+        <p className={HINT}>
+          Download JSON, then save to Files. Restoring uses Files; iPhone lock
+          (Face ID or passcode) protects that sheet.
+        </p>
         <div className="flex flex-col gap-2">
           <button type="button" className={ACTION} onClick={onDownload}>
             Download backup (JSON)
