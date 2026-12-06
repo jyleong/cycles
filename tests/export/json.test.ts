@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { parseIsoDate } from '../../src/domain/dates';
 import type { CustomTag, DayLog, Meta } from '../../src/domain/types';
 import {
-  BACKUP_FORMAT,
-  BACKUP_VERSION,
-  parseBackup,
-  serializeBackup,
+  DECRYPT_FAILED,
+  ENCRYPTED_BACKUP_FORMAT,
+  decryptBackup,
+  encryptBackup,
 } from '../../src/export/json';
 import { openMemoryDb } from '../../src/storage/sqlite';
 
@@ -40,72 +40,99 @@ function samplePayload(): { meta: Meta; days: DayLog[]; tags: CustomTag[] } {
   };
 }
 
-function envelope(
-  overrides: Record<string, unknown> = {},
-): Record<string, unknown> {
-  return {
-    format: BACKUP_FORMAT,
-    version: BACKUP_VERSION,
-    exportedAt: '2026-09-07T00:00:00.000Z',
-    ...samplePayload(),
-    ...overrides,
-  };
+function decodeBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 
-describe('serializeBackup', () => {
-  it('wraps exportAll data with format, version 1, and exportedAt', () => {
+describe('encryptBackup', () => {
+  it('round-trips through decryptBackup', async () => {
     const data = samplePayload();
-    const parsed = JSON.parse(serializeBackup(data)) as Record<string, unknown>;
-    expect(parsed.format).toBe('cycle-tracker-backup');
-    expect(parsed.format).toBe(BACKUP_FORMAT);
-    expect(parsed.version).toBe(1);
-    expect(parsed.version).toBe(BACKUP_VERSION);
-    expect(parsed.meta).toEqual(data.meta);
-    expect(parsed.days).toEqual(data.days);
-    expect(parsed.tags).toEqual(data.tags);
-    expect(parsed.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T.+/);
-  });
-});
-
-describe('parseBackup', () => {
-  it('round-trips serializeBackup', () => {
-    const data = samplePayload();
-    const backup = parseBackup(serializeBackup(data));
-    expect(backup.format).toBe('cycle-tracker-backup');
-    expect(backup.version).toBe(1);
+    const backup = await decryptBackup(await encryptBackup(data, 'secret'), 'secret');
     expect(backup.meta).toEqual(data.meta);
     expect(backup.days).toEqual(data.days);
     expect(backup.tags).toEqual(data.tags);
-    expect(backup.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T.+/);
   });
 
-  it('rejects garbage', () => {
-    expect(() => parseBackup('not json')).toThrow(/json/i);
-    expect(() => parseBackup('{')).toThrow(/json/i);
-    expect(() => parseBackup('')).toThrow(/json/i);
+  it('writes the encrypted envelope', async () => {
+    const parsed = JSON.parse(await encryptBackup(samplePayload(), 'secret')) as Record<
+      string,
+      unknown
+    >;
+    const encryption = parsed.encryption as Record<string, unknown>;
+    expect(parsed.format).toBe('cycle-tracker-backup-encrypted');
+    expect(parsed.format).toBe(ENCRYPTED_BACKUP_FORMAT);
+    expect(parsed.version).toBe(1);
+    expect(parsed.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T.+/);
+    expect(encryption.algorithm).toBe('aes-gcm');
+    expect(decodeBase64(encryption.salt as string)).toHaveLength(32);
+    expect(decodeBase64(encryption.iv as string)).toHaveLength(12);
+    expect(typeof parsed.ciphertext).toBe('string');
+    expect(parsed.meta).toBeUndefined();
+    expect(parsed.days).toBeUndefined();
+    expect(parsed.tags).toBeUndefined();
+  });
+});
+
+describe('decryptBackup', () => {
+  it('rejects a wrong password', async () => {
+    const file = await encryptBackup(samplePayload(), 'secret');
+    await expect(decryptBackup(file, 'other')).rejects.toThrow(DECRYPT_FAILED);
   });
 
-  it('rejects wrong format', () => {
-    expect(() => parseBackup(JSON.stringify(envelope({ format: 'other-app-backup' })))).toThrow(
-      /format/i,
-    );
-    expect(() => parseBackup(JSON.stringify(envelope({ format: undefined })))).toThrow(/format/i);
-    expect(() => parseBackup(JSON.stringify(['cycle-tracker-backup']))).toThrow(/format/i);
+  it('rejects a tampered ciphertext', async () => {
+    const parsed = JSON.parse(await encryptBackup(samplePayload(), 'secret')) as {
+      ciphertext: string;
+    };
+    const bytes = decodeBase64(parsed.ciphertext);
+    bytes[0] ^= 0xff;
+    parsed.ciphertext = btoa(String.fromCharCode(...bytes));
+    await expect(decryptBackup(JSON.stringify(parsed), 'secret')).rejects.toThrow(DECRYPT_FAILED);
   });
 
-  it('rejects wrong version', () => {
-    expect(() => parseBackup(JSON.stringify(envelope({ version: 2 })))).toThrow(/version/i);
-    expect(() => parseBackup(JSON.stringify(envelope({ version: 0 })))).toThrow(/version/i);
-    expect(() => parseBackup(JSON.stringify(envelope({ version: '1' })))).toThrow(/version/i);
+  it('rejects a plaintext backup before decrypting', async () => {
+    const plaintext = {
+      format: 'cycle-tracker-backup',
+      version: 1,
+      exportedAt: '2026-09-07T00:00:00.000Z',
+      ...samplePayload(),
+    };
+    await expect(decryptBackup(JSON.stringify(plaintext), 'secret')).rejects.toThrow(/format/i);
   });
 
-  it('feeds parseBackup into replaceAll', async () => {
+  it('restores through replaceAll', async () => {
     const { repo: source } = await openMemoryDb();
     const data = samplePayload();
     source.replaceAll(data);
-    const backup = parseBackup(serializeBackup(source.exportAll()));
+    const backup = await decryptBackup(await encryptBackup(source.exportAll(), 'secret'), 'secret');
     const { repo: dest } = await openMemoryDb();
-    dest.replaceAll({ meta: backup.meta, days: backup.days, tags: backup.tags });
+    dest.replaceAll(backup);
     expect(dest.exportAll()).toEqual(data);
   });
+
+  it('rejects garbage, a bad version, and a missing ciphertext', async () => {
+    await expect(decryptBackup('not json', 'secret')).rejects.toThrow(/json/i);
+    await expect(decryptBackup('{', 'secret')).rejects.toThrow(/json/i);
+    await expect(decryptBackup('', 'secret')).rejects.toThrow(/json/i);
+
+    const file = JSON.parse(await encryptBackup(samplePayload(), 'secret')) as Record<
+      string,
+      unknown
+    >;
+    await expect(decryptBackup(JSON.stringify({ ...file, version: 2 }), 'secret')).rejects.toThrow(
+      /version/i,
+    );
+    await expect(decryptBackup(JSON.stringify({ ...file, version: 0 }), 'secret')).rejects.toThrow(
+      /version/i,
+    );
+    await expect(
+      decryptBackup(JSON.stringify({ ...file, version: '1' }), 'secret'),
+    ).rejects.toThrow(/version/i);
+
+    const { ciphertext: _ciphertext, ...missing } = file;
+    await expect(decryptBackup(JSON.stringify(missing), 'secret')).rejects.toThrow(/json/i);
+  });
 });
+

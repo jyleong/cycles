@@ -11,7 +11,7 @@ import {
 } from '../domain';
 import type { CustomTag, DayLog, Flow, IsoDate } from '../domain/types';
 import { daysToCsv } from '../export/csv';
-import { serializeBackup, type BackupFile } from '../export/json';
+import { encryptBackup, type BackupPayload } from '../export/json';
 import { buildPdf } from '../export/pdf';
 import { buildPdfModel } from '../export/pdfModel';
 import { DISCLAIMER_COPY } from '../ui/DisclaimerBanner';
@@ -108,10 +108,10 @@ export type CycleApp = {
   }): void;
   setOmitIntercourseFromPdf(on: boolean): void;
 
-  exportJson(): string;
+  exportJson(password: string): Promise<string>;
   exportCsv(): string;
   exportPdf(): Promise<Uint8Array>;
-  restoreBackup(backup: BackupFile): void;
+  restoreBackup(backup: BackupPayload): void;
 };
 
 function nextVisibleSymptomIds(
@@ -308,8 +308,8 @@ export function createCycleApp(repo: CycleRepo): CycleApp {
       repo.setMeta({ omitIntercourseFromPdf: on });
     },
 
-    exportJson() {
-      return serializeBackup(repo.exportAll());
+    exportJson(password) {
+      return encryptBackup(repo.exportAll(), password);
     },
 
     exportCsv() {

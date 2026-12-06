@@ -5,7 +5,7 @@ import {
   PAIN_IDS,
   PAIN_LABELS,
 } from '../../domain/catalog';
-import { parseBackup, type BackupFile } from '../../export/json';
+import { decryptBackup, readEncryptedEnvelope } from '../../export/json';
 import {
   confirmWithDeviceLock,
   deviceUnlockAvailable,
@@ -16,6 +16,7 @@ import { isSymptomVisible } from '../today/isSymptomVisible';
 
 const RESTORE_CONFIRM =
   'This replaces all local cycle data. Your iPhone may ask for Face ID or passcode (that stays on the device). Continue?';
+const ENCRYPTION_UNAVAILABLE = 'Encryption is not available in this browser.';
 
 const H2 = 'mb-1 text-sm font-semibold';
 const HINT = 'mb-2 text-[0.8125rem] leading-[1.45] text-muted';
@@ -31,6 +32,8 @@ const ACTION =
 export function SettingsPage() {
   const app = useApp();
   const fileRef = useRef<HTMLInputElement>(null);
+  const exportGen = useRef(0);
+  const importGen = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [lengthError, setLengthError] = useState<string | null>(null);
@@ -43,6 +46,13 @@ export function SettingsPage() {
   const [periodLength, setPeriodLength] = useState(
     String(settings.typicalPeriodLength),
   );
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportPassword, setExportPassword] = useState('');
+  const [exportConfirm, setExportConfirm] = useState('');
+  const [exportBusy, setExportBusy] = useState(false);
+  const [importText, setImportText] = useState<string | null>(null);
+  const [importPassword, setImportPassword] = useState('');
+  const [importBusy, setImportBusy] = useState(false);
 
   function setPeriodReminder(on: boolean) {
     app.setPeriodReminder(on);
@@ -65,11 +75,54 @@ export function SettingsPage() {
     URL.revokeObjectURL(url);
   }
 
+  function clearExport() {
+    exportGen.current += 1;
+    setExportOpen(false);
+    setExportPassword('');
+    setExportConfirm('');
+    setExportBusy(false);
+  }
+
+  function clearImport() {
+    importGen.current += 1;
+    setImportText(null);
+    setImportPassword('');
+    setImportBusy(false);
+  }
+
   function onDownload() {
-    downloadBlob(
-      new Blob([app.exportJson()], { type: 'application/json' }),
-      'cycle-tracker-backup.json',
-    );
+    clearImport();
+    setError(null);
+    setStatus(null);
+    setExportPassword('');
+    setExportConfirm('');
+    setExportOpen(true);
+  }
+
+  async function onExportSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (exportPassword !== exportConfirm) {
+      setError('Passwords do not match.');
+      return;
+    }
+    if (!globalThis.crypto?.subtle) {
+      setError(ENCRYPTION_UNAVAILABLE);
+      return;
+    }
+    const gen = exportGen.current;
+    setExportBusy(true);
+    setError(null);
+    try {
+      const json = await app.exportJson(exportPassword);
+      if (gen !== exportGen.current) return;
+      downloadBlob(new Blob([json], { type: 'application/json' }), 'cycle-tracker-backup.json');
+      clearExport();
+    } catch (err) {
+      if (gen !== exportGen.current) return;
+      setError(err instanceof Error ? err.message : 'Could not write backup.');
+    } finally {
+      if (gen === exportGen.current) setExportBusy(false);
+    }
   }
 
   function onDownloadCsv() {
@@ -96,29 +149,65 @@ export function SettingsPage() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    clearExport();
     setError(null);
     setStatus(null);
-    let backup: BackupFile;
+    setImportPassword('');
+    const text = await file.text();
     try {
-      backup = parseBackup(await file.text());
+      readEncryptedEnvelope(text);
     } catch (err) {
+      clearImport();
       setError(err instanceof Error ? err.message : 'Could not read backup.');
       return;
     }
-    if (!window.confirm(RESTORE_CONFIRM)) return;
-    if (deviceUnlockAvailable()) {
-      try {
-        await confirmWithDeviceLock();
-      } catch {
+    if (!globalThis.crypto?.subtle) {
+      clearImport();
+      setError(ENCRYPTION_UNAVAILABLE);
+      return;
+    }
+    setImportText(text);
+  }
+
+  async function onImportSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (importText === null || importBusy) return;
+    if (!globalThis.crypto?.subtle) {
+      setError(ENCRYPTION_UNAVAILABLE);
+      return;
+    }
+    const gen = importGen.current;
+    setImportBusy(true);
+    setError(null);
+    try {
+      const backup = await decryptBackup(importText, importPassword);
+      if (gen !== importGen.current) return;
+      if (!window.confirm(RESTORE_CONFIRM)) {
+        clearImport();
         return;
       }
+      if (deviceUnlockAvailable()) {
+        try {
+          await confirmWithDeviceLock();
+        } catch {
+          clearImport();
+          return;
+        }
+      }
+      if (gen !== importGen.current) return;
+      app.restoreBackup(backup);
+      const next = app.getSettingsView();
+      setCycleLength(String(next.typicalCycleLength));
+      setPeriodLength(String(next.typicalPeriodLength));
+      setEpoch((n) => n + 1);
+      clearImport();
+      setStatus('Backup restored.');
+    } catch (err) {
+      if (gen !== importGen.current) return;
+      setError(err instanceof Error ? err.message : 'Could not read backup.');
+    } finally {
+      if (gen === importGen.current) setImportBusy(false);
     }
-    app.restoreBackup(backup);
-    const next = app.getSettingsView();
-    setCycleLength(String(next.typicalCycleLength));
-    setPeriodLength(String(next.typicalPeriodLength));
-    setEpoch((n) => n + 1);
-    setStatus('Backup restored.');
   }
 
   function setSymptomShown(id: string, show: boolean) {
@@ -258,8 +347,9 @@ export function SettingsPage() {
       <section>
         <h2 className={H2}>Backup</h2>
         <p className={HINT}>
-          Download JSON, then save to Files. Restoring uses Files; iPhone lock
-          (Face ID or passcode) protects that sheet.
+          Download an encrypted JSON backup, then save it to Files. Restore needs
+          that password. The app does not store it. iPhone lock (Face ID or
+          passcode) still protects the restore sheet.
         </p>
         <ul className={TOGGLE_LIST}>
           <li>
@@ -276,18 +366,89 @@ export function SettingsPage() {
           </li>
         </ul>
         <div className="flex flex-col gap-2">
-          <button type="button" className={ACTION} onClick={onDownload}>
-            Download backup (JSON)
-          </button>
+          {exportOpen ? (
+            <form className="flex flex-col gap-2" onSubmit={(e) => void onExportSubmit(e)}>
+              <label className="mt-2 text-sm font-semibold" htmlFor="export-password">
+                Password
+              </label>
+              <input
+                id="export-password"
+                type="password"
+                autoComplete="new-password"
+                className={INPUT}
+                value={exportPassword}
+                onChange={(e) => setExportPassword(e.target.value)}
+              />
+              <label className="mt-2 text-sm font-semibold" htmlFor="export-password-confirm">
+                Confirm password
+              </label>
+              <input
+                id="export-password-confirm"
+                type="password"
+                autoComplete="new-password"
+                className={INPUT}
+                value={exportConfirm}
+                onChange={(e) => setExportConfirm(e.target.value)}
+              />
+              <button type="submit" className={ACTION} disabled={exportBusy}>
+                Download encrypted backup
+              </button>
+              <button
+                type="button"
+                className={ACTION}
+                onClick={() => {
+                  clearExport();
+                  setError(null);
+                }}
+                disabled={exportBusy}
+              >
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <button type="button" className={ACTION} onClick={onDownload}>
+              Download backup (JSON)
+            </button>
+          )}
           <button type="button" className={ACTION} onClick={onDownloadCsv}>
             Download CSV
           </button>
           <button type="button" className={ACTION} onClick={() => void onDownloadPdf()}>
             Download PDF
           </button>
-          <button type="button" className={ACTION} onClick={() => fileRef.current?.click()}>
-            Restore backup
-          </button>
+          {importText !== null ? (
+            <form className="flex flex-col gap-2" onSubmit={(e) => void onImportSubmit(e)}>
+              <label className="mt-2 text-sm font-semibold" htmlFor="import-password">
+                Password
+              </label>
+              <input
+                id="import-password"
+                type="password"
+                autoComplete="current-password"
+                className={INPUT}
+                value={importPassword}
+                onChange={(e) => setImportPassword(e.target.value)}
+              />
+              <button type="submit" className={ACTION} disabled={importBusy}>
+                Restore
+              </button>
+              <button
+                type="button"
+                className={ACTION}
+                onClick={() => {
+                  clearImport();
+                  setError(null);
+                }}
+                disabled={importBusy}
+              >
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <button type="button" className={ACTION} onClick={() => fileRef.current?.click()}>
+              Restore backup
+            </button>
+          )}
           <input
             ref={fileRef}
             type="file"
